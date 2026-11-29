@@ -1186,15 +1186,15 @@ function editPhoto(file) {
   });
 }
 
-// ============================================================ PRAZNIKI (1. 12. – 6. 1.)
-const festSeason = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
+// ============================================================ PRAZNIKI (29. 11. – 6. 1.)
+const festSeason = (d = new Date()) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 || (m === 11 && day >= 29) || (m === 1 && day <= 6); };
 const FEST = festSeason();
 const lsg = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch { return def; } };
 const lss = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
 const festOn = () => FEST && lsg('dn2_fest', '1') !== '0';
 const snowOn = () => festOn() && lsg('dn2_snow', '1') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOGO = () => festOn() ? '../Logo-xmas.png' : '../Logo.png';
-const festYear = () => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; };
+const festYear = () => { const d = new Date(); return d.getMonth() >= 10 ? d.getFullYear() : d.getFullYear() - 1; };
 function festIcons(on) {
   const s = (sel, a, b) => { const l = document.querySelector(sel); if (l) l.setAttribute('href', on ? b : a); };
   s('link[rel=icon]', '../favicon.png', '../favicon-xmas.png'); s('link[rel=apple-touch-icon]', '../apple-touch-icon.png', '../apple-touch-icon-xmas.png');
@@ -1301,7 +1301,7 @@ function festHello() {
 }
 function festSettings() {
   if (!FEST) return '';
-  return `<label class="row" style="justify-content:space-between;gap:12px;padding:14px 0 4px;margin-top:12px;border-top:1px solid var(--line2)"><div><b>Praznični prikaz</b><div class="mut xs">Sneg, lučke, zimska pokrajina in praznična ikona. Vklopljen je od 1. decembra do 6. januarja.</div></div><span class="sw"><input type="checkbox" data-c="festSet" ${festOn() ? 'checked' : ''}><span></span></span></label>
+  return `<label class="row" style="justify-content:space-between;gap:12px;padding:14px 0 4px;margin-top:12px;border-top:1px solid var(--line2)"><div><b>Praznični prikaz</b><div class="mut xs">Sneg, lučke, zimska pokrajina in praznična ikona. Vklopljen je od 29. novembra do 6. januarja.</div></div><span class="sw"><input type="checkbox" data-c="festSet" ${festOn() ? 'checked' : ''}><span></span></span></label>
   ${festOn() ? `<label class="row" style="justify-content:space-between;gap:12px;padding:10px 0 0"><div><b>Sneženje</b><div class="mut xs">Izklopi, če te sneg moti ali želiš varčevati z baterijo.</div></div><span class="sw"><input type="checkbox" data-c="snowSet" ${lsg('dn2_snow', '1') !== '0' ? 'checked' : ''}><span></span></span></label>` : ''}`;
 }
 
