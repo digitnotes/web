@@ -2,7 +2,7 @@
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
 const SITE = '../';
-const VER = '2.2.1';
+const VER = '2.3.0';
 
 // ============================================================ ikone
 const P = {
@@ -23,6 +23,7 @@ const P = {
   img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
   out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', swap: '<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', alert: '<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.4L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
@@ -138,7 +139,7 @@ async function boot() {
   try { const r = await api('/me'); U = r.user; await afterLogin(); }
   catch (e) { if (e.message !== '__gate') renderLogin(); }
 }
-function renderFatal(m) { $('app').innerHTML = `<div class="auth"><div class="authbox"><div class="authlogo"><img src="../Logo.png" alt=""><b>DigitNotes</b></div><div class="notice o">${ic('alert')}<div>${esc(m)}</div></div></div></div>`; }
+function renderFatal(m) { $('app').innerHTML = `<div class="auth"><div class="authbox"><div class="authlogo"><img src="${LOGO()}" alt=""><b>DigitNotes</b></div><div class="notice o">${ic('alert')}<div>${esc(m)}</div></div></div></div>`; }
 async function refreshMe() { try { const r = await fetch(API + '/me', { headers: { Authorization: 'Bearer ' + TOK } }); if (r.ok) { U = (await r.json()).user; gate(); } } catch { } }
 function gate() { // vrne true, če je uporabnik ustavljen pred aplikacijo
   if (!U) { renderLogin(); return true; }
@@ -162,7 +163,7 @@ async function logout() { if (U?.role === 'demo') return demoExit(); const sid =
 // ============================================================ PRIJAVA, POZABLJENO GESLO, REGISTRACIJA
 let AUTH = { mode: 'login', email: '' };
 function authShell(inner) {
-  return `<div class="auth"><div class="authbox"><div class="authlogo"><img src="../Logo.png" alt="DigitNotes"><div><div class="h1" style="font-size:24px">DigitNotes</div><div class="mut sm">Vsi šolski zapiski na enem mestu</div></div></div>${CFG.maintenance ? `<div class="notice o" style="margin-bottom:14px">${ic('alert')}<div><b>Aplikacija je v vzdrževanju.</b><br><span class="sm">Prijava je trenutno mogoča samo administratorju.${CFG.maintNote ? '<br>' + esc(CFG.maintNote) : ''}${CFG.maintUntil ? '<br>Predviden konec: ' + untilTxt(CFG.maintUntil) : ''}</span></div></div>` : ''}${inner}</div>
+  return `<div class="auth"><div class="authbox"><div class="authlogo"><img src="${LOGO()}" alt="DigitNotes"><div><div class="h1" style="font-size:24px">DigitNotes</div><div class="mut sm">Vsi šolski zapiski na enem mestu</div></div></div>${CFG.maintenance ? `<div class="notice o" style="margin-bottom:14px">${ic('alert')}<div><b>Aplikacija je v vzdrževanju.</b><br><span class="sm">Prijava je trenutno mogoča samo administratorju.${CFG.maintNote ? '<br>' + esc(CFG.maintNote) : ''}${CFG.maintUntil ? '<br>Predviden konec: ' + untilTxt(CFG.maintUntil) : ''}</span></div></div>` : ''}${inner}</div>
   <div class="authfoot"><a href="${SITE}index.html">Domov</a> · <a href="${SITE}zasebnost.html">Zasebnost</a> · <a href="${SITE}pogoji.html">Pogoji uporabe</a></div></div>`;
 }
 function renderLogin(err) {
@@ -277,8 +278,8 @@ function shell(inner) {
   const items = U.role === 'admin' ? NAV_A : NAV, act = { nb: 'nbs', shared: 'nbs', set: 'set', focus: 'ai', grade: 'grades' }[S.view] || S.view;
   const un = (D.inbox || []).filter(m => !m.read).length;
   const demo = U.role === 'demo' ? `<div class="demobar"><span class="dot"></span><span class="grow"><b>DEMO račun</b> · tako aplikacijo vidijo uporabniki${CFG.maintenance ? ' · <b>vzdrževanje je vklopljeno</b>' : ''}</span><button data-a="demoExit">${ic('l', 'ic-s')} Nazaj na admin</button></div>` : '';
-  return `<div class="app">${demo}<header class="top" id="top"><div class="topin">
-    <a class="brand" href="#" data-a="go" data-v="${U.role === 'admin' ? 'admin' : 'home'}"><img src="../Logo.png" alt="">DigitNotes${U.role === 'demo' ? '<span class="dpill">DEMO</span>' : ''}</a><span style="flex:1"></span>
+  return `<div class="app">${demo}<header class="top" id="top">${garland()}<div class="topin">
+    <a class="brand" href="#" data-a="go" data-v="${U.role === 'admin' ? 'admin' : 'home'}"><img src="${LOGO()}" alt="">DigitNotes${U.role === 'demo' ? '<span class="dpill">DEMO</span>' : ''}</a><span style="flex:1"></span>
     ${U.role !== 'admin' ? `<button class="topbtn" data-a="go" data-v="search" aria-label="Iskanje">${ic('search')}</button>` : ''}
     ${U.role !== 'admin' ? `<button class="topbtn" data-a="openInbox" aria-label="Obvestila">${ic('bell')}${un ? `<span class="badge">${un}</span>` : ''}</button>` : ''}
     <button class="topbtn" data-a="go" data-v="set" aria-label="Nastavitve">${ic('gear')}</button></div></header>
@@ -294,6 +295,7 @@ function render() {
   $('app').innerHTML = shell(f()); LASTVIEW = S.view; hydrate(); tick(); focusTick();
   if (keep) { const el = $(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch { } } }
   const t = $('top'); if (t) t.classList.toggle('sc', scrollY > 4);
+  festHello(); setTimeout(festGift, 500);
   if (S.view === 'ai') { const c = $('chatEnd'); if (c) c.scrollIntoView({ block: 'end' }); typewriter(); aiGrow(); }
 }
 function go(v) { S.view = v; render(); scrollTo(0, 0); }
@@ -363,9 +365,10 @@ function vHome() {
   const red = []; for (let i = 0; i <= 7; i++) { const d = addD(t, -i); for (const h of daySlots(d)) if (status(d, h) === 'red') red.push([d, h]); }
   return `${installCard()}${notifCard()}
   <div class="hello"><div><div class="mut sm">${greet}</div><div class="h1">Živjo, <span style="color:var(--g700)">${esc((U.name || '').split(' ')[0])}</span>!</div></div><div style="text-align:right"><div class="mut xs" style="text-transform:capitalize">${fmtD(t)}</div><div class="clock" id="clock"></div></div></div>
+  ${festCard()}
   <div class="stats">
-    <div class="card ringc"><div class="ring"><svg width="70" height="70"><circle cx="35" cy="35" r="29" class="tr" stroke-width="8" fill="none"/><circle cx="35" cy="35" r="29" stroke="#10b981" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="${182.2 * (1 - pct)}"/></svg><b>${dd.total ? dd.done + '/' + dd.total : '–'}</b></div>
-      <div><b>${!dd.total ? 'Danes ni pouka' : dd.done === dd.total ? 'Dan je popoln!' : `Danes ${dd.done} od ${dd.total} ur`}</b><div class="mut sm">${dd.total && dd.done < dd.total ? `Še ${pl(dd.total - dd.done, 'ura', 'uri', 'ure', 'ur')} do popolnega dne` : 'Odlično delo.'}</div></div></div>
+    ${festOn() ? '' : `    <div class="card ringc"><div class="ring"><svg width="70" height="70"><circle cx="35" cy="35" r="29" class="tr" stroke-width="8" fill="none"/><circle cx="35" cy="35" r="29" stroke="#10b981" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="${182.2 * (1 - pct)}"/></svg><b>${dd.total ? dd.done + '/' + dd.total : '–'}</b></div>
+      <div><b>${!dd.total ? 'Danes ni pouka' : dd.done === dd.total ? 'Dan je popoln!' : `Danes ${dd.done} od ${dd.total} ur`}</b><div class="mut sm">${dd.total && dd.done < dd.total ? `Še ${pl(dd.total - dd.done, 'ura', 'uri', 'ure', 'ur')} do popolnega dne` : 'Odlično delo.'}</div></div></div>`}
     <div class="chip fire"><span class="row" style="gap:6px">${ic('u_flame')}${st}</span><small>${st % 100 === 1 ? 'dan' : st % 100 === 2 ? 'dneva' : 'dni'} zapored</small></div>
     <div class="chip next">${nx ? `<span class="row" style="gap:8px">${sIc(nx.n, 'xs')}${nx.i === 0 ? tm(nx.h)[0].replace(/^0/, '') : nx.i === 1 ? 'jutri' : fmtS(nx.d)}</span><small>naslednja: ${esc(nx.n?.name || '')}</small>` : `${ic('cal')}<small>ni prihajajočih ur</small>`}</div>
   </div>
@@ -1006,7 +1009,7 @@ function untilTxt(v) {
 let MPOLL = null;
 function renderMaint() {
   stopPolling(); closeModal?.();
-  $('app').innerHTML = `<div class="auth"><div class="authbox" style="text-align:center"><div class="authlogo"><img src="../Logo.png" alt="DigitNotes"></div>
+  $('app').innerHTML = `<div class="auth"><div class="authbox" style="text-align:center"><div class="authlogo"><img src="${LOGO()}" alt="DigitNotes"></div>
     <div class="maintic">${ic('tool')}</div>
     <div class="h1" style="font-size:26px;margin-top:16px">Aplikacija je v vzdrževanju</div>
     <p class="mut" style="margin-top:8px">Trenutno izboljšujemo DigitNotes. Tvoji podatki so varni – ko bo vzdrževanje končano, se aplikacija sama znova odpre.</p>
@@ -1181,6 +1184,125 @@ function editPhoto(file) {
     };
     requestAnimationFrame(draw);
   });
+}
+
+// ============================================================ PRAZNIKI (1. 12. – 6. 1.)
+const festSeason = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
+const FEST = festSeason();
+const lsg = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch { return def; } };
+const lss = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
+const festOn = () => FEST && lsg('dn2_fest', '1') !== '0';
+const snowOn = () => festOn() && lsg('dn2_snow', '1') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOGO = () => festOn() ? '../Logo-xmas.png' : '../Logo.png';
+const festYear = () => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1; };
+function festIcons(on) {
+  const s = (sel, a, b) => { const l = document.querySelector(sel); if (l) l.setAttribute('href', on ? b : a); };
+  s('link[rel=icon]', '../favicon.png', '../favicon-xmas.png'); s('link[rel=apple-touch-icon]', '../apple-touch-icon.png', '../apple-touch-icon-xmas.png');
+  s('link[rel=manifest]', 'manifest.webmanifest', 'manifest-xmas.webmanifest');
+}
+// ---- sneg
+const SNOW = { cv: null, f: [], raf: 0, w: 0, h: 0, dpr: 1, t: 0 };
+function snowFlake(top) {
+  const r = Math.random(), big = r > .93;
+  return { x: Math.random() * SNOW.w, y: top ? -10 - Math.random() * SNOW.h * .3 : Math.random() * SNOW.h, s: big ? 4 + Math.random() * 3 : .8 + Math.random() * 2.4, v: .25 + Math.random() * .7, a: Math.random() * 6.28, sw: .3 + Math.random() * .8, star: big, rot: Math.random() * 6.28 };
+}
+function snowSize() { const c = SNOW.cv; if (!c) return; SNOW.dpr = Math.min(2, devicePixelRatio || 1); SNOW.w = innerWidth; SNOW.h = innerHeight; c.width = SNOW.w * SNOW.dpr; c.height = SNOW.h * SNOW.dpr; }
+function snowDraw() {
+  const c = SNOW.cv; if (!c) return; const x = c.getContext('2d'), dark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  x.setTransform(SNOW.dpr, 0, 0, SNOW.dpr, 0, 0); x.clearRect(0, 0, SNOW.w, SNOW.h);
+  const col = dark ? 'rgba(255,255,255,' : 'rgba(120,170,215,'; SNOW.t += 1;
+  for (let i = SNOW.f.length - 1; i >= 0; i--) {
+    const f = SNOW.f[i]; f.y += f.v * (f.boost || 1); f.a += .012; f.x += Math.sin(f.a) * f.sw * .5; if (f.boost > 1) f.boost *= .992;
+    if (f.y > SNOW.h + 10) { if (f.extra) { SNOW.f.splice(i, 1); continue; } Object.assign(f, snowFlake(true)); }
+    if (f.x < -10) f.x = SNOW.w + 10; else if (f.x > SNOW.w + 10) f.x = -10;
+    if (f.star) {
+      x.save(); x.translate(f.x, f.y); x.rotate(f.rot + f.a * .3); x.strokeStyle = col + (dark ? .85 : .7) + ')'; x.lineWidth = 1.1; x.lineCap = 'round'; x.beginPath();
+      for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3, cx = Math.cos(an), sy = Math.sin(an); x.moveTo(0, 0); x.lineTo(cx * f.s, sy * f.s); x.moveTo(cx * f.s * .55, sy * f.s * .55); x.lineTo(Math.cos(an + .6) * f.s * .85, Math.sin(an + .6) * f.s * .85); }
+      x.stroke(); x.restore();
+    } else { x.fillStyle = col + (dark ? .55 + f.s * .12 : .45 + f.s * .12) + ')'; x.beginPath(); x.arc(f.x, f.y, f.s, 0, 6.28); x.fill(); }
+  }
+  SNOW.raf = requestAnimationFrame(snowDraw);
+}
+function snowStart() {
+  if (SNOW.cv) return; const c = document.createElement('canvas'); c.id = 'snow'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); SNOW.cv = c; snowSize();
+  const n = Math.round(Math.min(70, Math.max(28, SNOW.w * SNOW.h / 14000))); SNOW.f = Array.from({ length: n }, () => snowFlake(false)); SNOW.raf = requestAnimationFrame(snowDraw);
+}
+function snowStop() { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; SNOW.cv?.remove(); SNOW.cv = null; SNOW.f = []; }
+function festBurst() { if (!SNOW.cv) return; for (let i = 0; i < 70; i++) { const f = snowFlake(true); f.extra = true; f.boost = 2.2; f.y = -Math.random() * 120; SNOW.f.push(f); } }
+addEventListener('resize', () => snowSize());
+document.addEventListener('visibilitychange', () => { if (!SNOW.cv) return; if (document.hidden) { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; } else if (!SNOW.raf) SNOW.raf = requestAnimationFrame(snowDraw); });
+function festSync() {
+  const on = festOn(); document.documentElement.toggleAttribute('data-fest', on); festIcons(on);
+  if (snowOn()) snowStart(); else snowStop();
+}
+// ---- okraski
+const garland = () => festOn() ? '<div class="garland" aria-hidden="true"></div>' : '';
+const treeSvg = (cls = 'ftree') => `<svg class="${cls}" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 8 L60 8" /><polygon points="60,10 100,62 82,62 110,98 88,98 116,134 4,134 32,98 10,98 38,62 20,62" fill="#16a34a"/><polygon points="60,10 100,62 82,62 110,98 88,98 116,134 60,134" fill="#15803d"/><rect x="52" y="134" width="16" height="14" rx="3" fill="#92400e"/><path d="M30 70 Q60 84 92 66 M24 106 Q60 122 100 102" stroke="#fde68a" stroke-width="2" fill="none" stroke-dasharray="2 5" stroke-linecap="round"/>${[[40, 74, '#ef4444'], [62, 80, '#facc15'], [84, 70, '#60a5fa'], [32, 108, '#facc15'], [54, 116, '#ef4444'], [76, 114, '#a78bfa'], [96, 104, '#ef4444'], [60, 48, '#60a5fa'], [48, 92, '#f472b6'], [74, 92, '#facc15']].map(([x, y, c], i) => `<circle class="twk" style="animation-delay:${(i * .37 % 1.6).toFixed(2)}s" cx="${x}" cy="${y}" r="4.2" fill="${c}"/>`).join('')}<path class="fstar" d="M60 0l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L60 18.1l-7.4 4.2 1.8-8.2-6.2-5.6 8.3-.9z" fill="#fbbf24"/></svg>`;
+const fireworks = () => { const d = new Date(); return (d.getMonth() === 11 && d.getDate() >= 31) || d.getMonth() === 0; };
+function sceneSvg() {
+  const st = [[20, 18], [48, 40], [76, 12], [110, 30], [140, 14], [172, 44], [200, 22], [232, 10], [256, 48], [330, 70], [346, 24], [190, 64], [60, 66], [124, 58], [222, 76], [12, 52]];
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><polygon points="0,-34 13,-12 7,-12 17,4 -17,4 -7,-12 -13,-12" fill="#0f5132"/><polygon points="0,-34 6,-23 2,-21 0,-24 -3,-21 -6,-23" fill="#fff"/><polygon points="-9,-12 -3,-14 3,-12 9,-12 6,-9 -6,-9" fill="#fff" opacity=".9"/><rect x="-2" y="4" width="4" height="5" fill="#3f2a1d"/></g>`;
+  const house = (x, y, w, h, c) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="${w}" height="${h}" fill="${c}"/><polygon points="${-4},1 ${w / 2},${-h * .7} ${w + 4},1" fill="#7f1d1d"/><path d="M${-5} 2 L${w / 2} ${-h * .7 - 2} L${w + 5} 2 L${w + 2} 3 Q${w / 2} ${-h * .5} ${-2} 3Z" fill="#fff"/><rect x="${w * .62}" y="${-h * .55}" width="5" height="9" fill="#57534e"/><rect x="${w * .62 - 1}" y="${-h * .55 - 2}" width="7" height="3" rx="1" fill="#fff"/><rect class="win" x="${w * .18}" y="${h * .25}" width="${w * .24}" height="${h * .3}" rx="1" fill="#fcd34d"/><rect class="win w2" x="${w * .58}" y="${h * .25}" width="${w * .24}" height="${h * .3}" rx="1" fill="#fcd34d"/><rect x="${w * .4}" y="${h * .62}" width="${w * .2}" height="${h * .38}" fill="#422006"/></g>`;
+  const deer = x => `<g transform="translate(${x} 0)"><path d="M0 0 q6 -3 12 0 l2 -4 l2 1 l-2 4 q2 2 0 4 l-2 0 l1 6 h-1.6 l-1.4 -5 h-6 l-1.4 5 h-1.6 l1 -6 q-2 -2 0 -5z M13 -4 l-1 -4 M15 -4 l2 -4 M13 -7 l-2 -1 M16 -7 l2 -1" fill="#c08552" stroke="#e7c9a0" stroke-width=".8" stroke-linecap="round"/></g>`;
+  const fw = fireworks() ? [[70, 34, '#f472b6', 0], [250, 28, '#facc15', .9], [160, 22, '#60a5fa', 1.7], [320, 46, '#34d399', 2.4]].map(([x, y, c, dl]) => `<g class="fw" style="animation-delay:${dl}s;transform-origin:${x}px ${y}px">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${x + Math.cos(a) * 4}" y1="${y + Math.sin(a) * 4}" x2="${x + Math.cos(a) * 15}" y2="${y + Math.sin(a) * 15}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/></g>`).join('') : '';
+  return `<svg class="scene" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset=".55" stop-color="#1d3b63"/><stop offset="1" stop-color="#3f6b8f"/></linearGradient><radialGradient id="fmoon"><stop offset="0" stop-color="#fef9c3" stop-opacity=".55"/><stop offset="1" stop-color="#fef9c3" stop-opacity="0"/></radialGradient></defs>
+  <rect width="360" height="180" fill="url(#fsky)"/>
+  ${st.map(([x, y], i) => `<circle class="twk" style="animation-delay:${(i * .41 % 1.6).toFixed(2)}s" cx="${x}" cy="${y}" r="${i % 3 ? 1 : 1.6}" fill="#fff"/>`).join('')}
+  <circle cx="302" cy="40" r="34" fill="url(#fmoon)"/><circle cx="302" cy="40" r="14" fill="#fef3c7"/><circle cx="297" cy="36" r="3" fill="#fde68a" opacity=".7"/><circle cx="307" cy="45" r="2" fill="#fde68a" opacity=".7"/>
+  ${fw}
+  <g class="sleigh"><g transform="translate(0 0)">${deer(54)}${deer(36)}${deer(18)}<circle cx="68.5" cy="1.5" r="1.8" fill="#ef4444"/><path d="M18 2 L-2 6 M36 2 L-2 6 M54 2 L-2 6" stroke="#fbbf24" stroke-width=".6"/><path d="M-26 0 h20 q6 0 6 6 v2 h-24 q-6 0 -6 -6z" fill="#dc2626"/><path d="M-30 10 h28 q4 0 6 -3" stroke="#fbbf24" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="-18" cy="-4" r="4" fill="#dc2626"/><circle cx="-18" cy="-8" r="2.2" fill="#fff"/><rect x="-24" y="-3" width="7" height="5" rx="1" fill="#16a34a"/></g></g>
+  <path d="M0 132 Q50 108 110 122 T230 116 T360 120 V180 H0Z" fill="#b9cde0"/>
+  <path d="M0 146 Q70 126 150 140 T300 134 T360 138 V180 H0Z" fill="#dbe7f2"/>
+  ${tree(36, 132, 1)}${tree(58, 138, .8)}${tree(318, 128, 1.05)}${tree(340, 136, .75)}${tree(250, 140, .7)}
+  ${house(150, 128, 34, 20, '#fef2f2')}${house(196, 134, 26, 16, '#fff7ed')}${house(96, 136, 28, 17, '#f0fdf4')}
+  <path d="M0 160 Q90 146 180 156 T360 152 V180 H0Z" fill="#fff"/>
+  </svg>`;
+}
+function festCard() {
+  if (!festOn()) return '';
+  const t = today(), dd = dayDone(t), nx = nextLesson();
+  let big, sub, bar = '';
+  if (dd.total) {
+    const left = dd.total - dd.done;
+    big = left ? `Danes ${dd.done} od ${dd.total} ur` : 'Dan je popoln!';
+    sub = left ? `Še ${pl(left, 'ura', 'uri', 'ure', 'ur')} do popolnega dne` : 'Vse današnje ure so vpisane.';
+    bar = `<div class="fprog"><i style="width:${Math.round(dd.done / dd.total * 100)}%"></i></div>`;
+  } else {
+    big = 'Danes ni pouka';
+    sub = nx ? `Naslednja ura: ${nx.i === 1 ? 'jutri' : fmtS(nx.d)} · ${esc(nx.n?.name || '')}` : 'Uživaj v prostem dnevu.';
+  }
+  return `<button class="fest" data-a="festBurst" aria-label="${esc(big)}. Tapni, da sneži.">${sceneSvg()}<div class="ftxt"><div class="fbig">${big}</div><div class="fsub">${sub}</div>${bar}</div></button>`;
+}
+// ---- darilo ob popolnem dnevu
+function festGift() {
+  if (!festOn() || !U || U.role === 'admin' || S.view !== 'home' || !$('modal').classList.contains('hide')) return;
+  const t = today(), dd = dayDone(t); if (!dd.total || dd.done < dd.total || lsg('dn2_gift', '') === t) return;
+  lss('dn2_gift', t);
+  const cols = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#f472b6', '#fff'];
+  const o = document.createElement('div'); o.className = 'giftov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Dan je popoln');
+  o.innerHTML = `<div class="gconf">${Array.from({ length: 46 }, (_, i) => `<i style="left:${(i * 37 % 100)}%;background:${cols[i % cols.length]};animation-delay:${(.35 + (i % 9) * .07).toFixed(2)}s;--dx:${((i * 53 % 120) - 60)}px;--r:${i * 47 % 360}deg"></i>`).join('')}</div>
+    <div class="gbox"><svg viewBox="0 0 120 120" class="gsvg"><g class="grays">${Array.from({ length: 12 }, (_, i) => `<rect x="58" y="-4" width="4" height="26" rx="2" fill="#fde68a" transform="rotate(${i * 30} 60 60)"/>`).join('')}</g>
+      <rect x="22" y="56" width="76" height="54" rx="6" fill="#dc2626"/><rect x="54" y="56" width="12" height="54" fill="#fbbf24"/>
+      <g class="glid"><rect x="16" y="42" width="88" height="18" rx="5" fill="#ef4444"/><rect x="54" y="42" width="12" height="18" fill="#fcd34d"/><path d="M60 42 C46 22 30 34 44 42 M60 42 C74 22 90 34 76 42" stroke="#fbbf24" stroke-width="6" fill="none" stroke-linecap="round"/></g></svg>
+      <h3>Dan je popoln!</h3><p>Vse današnje ure so vpisane. Bravo!</p><button class="btn btn-p" data-a="giftClose">Hvala!</button></div>`;
+  document.body.appendChild(o); festBurst(); setTimeout(() => o.classList.add('out'), 5200); setTimeout(() => o.remove(), 5700);
+}
+function festHello() {
+  if (!festOn() || !U || lsg('dn2_festhi_' + festYear(), '') === '1') return;
+  setTimeout(() => {
+    if (!$('modal').classList.contains('hide') || !U || gate()) return;
+    lss('dn2_festhi_' + festYear(), '1'); festBurst();
+    modal(`<div class="fhello">${treeSvg('fhtree')}<h3>Praznični čas je tu!</h3><p class="mut">DigitNotes je za praznike okrašen: sneg, lučke, zimska pokrajina s Božičkovimi sanmi, praznična ikona – in presenečenje, ko vpišeš vse ure dneva.</p>
+      <button class="btn btn-p" style="width:100%;margin-top:6px" data-a="closeModal">Super, hvala!</button>
+      <button class="btn btn-s" style="width:100%;margin-top:8px" data-a="festOff">Izklopi praznični prikaz</button>
+      <p class="hint" style="margin-top:12px">Kadar koli ga vklopiš ali izklopiš v Nastavitve → Račun → Videz.</p></div>`);
+  }, 700);
+}
+function festSettings() {
+  if (!FEST) return '';
+  return `<label class="row" style="justify-content:space-between;gap:12px;padding:14px 0 4px;margin-top:12px;border-top:1px solid var(--line2)"><div><b>Praznični prikaz</b><div class="mut xs">Sneg, lučke, zimska pokrajina in praznična ikona. Vklopljen je od 1. decembra do 6. januarja.</div></div><span class="sw"><input type="checkbox" data-c="festSet" ${festOn() ? 'checked' : ''}><span></span></span></label>
+  ${festOn() ? `<label class="row" style="justify-content:space-between;gap:12px;padding:10px 0 0"><div><b>Sneženje</b><div class="mut xs">Izklopi, če te sneg moti ali želiš varčevati z baterijo.</div></div><span class="sw"><input type="checkbox" data-c="snowSet" ${lsg('dn2_snow', '1') !== '0' ? 'checked' : ''}><span></span></span></label>` : ''}`;
 }
 
 // ============================================================ TEMA
@@ -1386,7 +1508,7 @@ function setTt() {
 function setAc() {
   const perm = 'Notification' in window ? Notification.permission : 'ni podprto', row = (ok, t) => `<div class="${ok ? 'y' : 'n'}">${ic(ok ? 'check' : 'x', 'ic-s')}<span>${t}</span></div>`;
   let th = 'auto'; try { th = localStorage.getItem('dn2_theme') || 'auto'; } catch { }
-  return `<div class="card pad" style="margin-bottom:14px"><b>Videz</b><div class="themes" style="margin-top:10px">${[['auto', 'Samodejno', 'linear-gradient(135deg,#f2f5f4 50%,#121c19 50%)'], ['light', 'Svetlo', '#f2f5f4'], ['dark', 'Temno', '#121c19']].map(([k, l, bg]) => `<button class="${th === k ? 'on' : ''}" data-a="theme" data-t="${k}"><span class="sw2" style="background:${bg}"></span>${l}</button>`).join('')}</div><p class="hint">»Samodejno« sledi nastavitvi telefona.</p></div>
+  return `<div class="card pad" style="margin-bottom:14px"><b>Videz</b><div class="themes" style="margin-top:10px">${[['auto', 'Samodejno', 'linear-gradient(135deg,#f2f5f4 50%,#121c19 50%)'], ['light', 'Svetlo', '#f2f5f4'], ['dark', 'Temno', '#121c19']].map(([k, l, bg]) => `<button class="${th === k ? 'on' : ''}" data-a="theme" data-t="${k}"><span class="sw2" style="background:${bg}"></span>${l}</button>`).join('')}</div><p class="hint">»Samodejno« sledi nastavitvi telefona.</p>${festSettings()}</div>
   <div class="card pad" style="margin-bottom:14px"><b>Profil</b>
     <div class="field" style="margin-top:10px"><label class="lbl" for="ac_n">Ime</label><input id="ac_n" class="inp" maxlength="80" value="${esc(U.name)}"></div>
     <div class="field"><label class="lbl" for="ac_u">Uporabniško ime</label><input id="ac_u" class="inp" maxlength="30" value="${esc(U.username)}" autocapitalize="none"></div>
@@ -1562,6 +1684,9 @@ async function importOld() {
 // ============================================================ DOGODKI (delegirano – brez inline JavaScripta, združljivo s CSP)
 const ACT = {
   theme: d => { setTheme(d.t); render(); },
+  festBurst: () => { festBurst(); const sl = document.querySelector('.sleigh'); if (sl) { sl.style.animation = 'none'; void sl.offsetWidth; sl.style.animation = ''; } },
+  giftClose: () => { const o = document.querySelector('.giftov'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 400); } },
+  festOff: () => { lss('dn2_fest', '0'); closeModal(); festSync(); render(); toast('Praznični prikaz je izklopljen. Vklopiš ga v Nastavitvah.'); },
   openFound: d => { S.nb = d.nid; const list = sortedPhotos(d.nid); VP = { list, share: null, name: nbOf(d.nid)?.name }; VI = Math.max(0, list.findIndex(p => p.id === d.id)); drawViewer(); },
   fStart: focusStart, fPause: focusPause, fReset: () => confirmBox('Ustavim časovnik? Nedokončan krog se ne shrani.', focusReset, 'Ustavi'),
   fLen: d => { FT.work = +d.w; FT.brk = +d.b; fSave(); render(); },
@@ -1697,6 +1822,8 @@ const ACT = {
   importOld: () => confirmBox('Uvozim podatke iz DigitNotes 1? Obstoječi uvoženi podatki se prepišejo.', importOld, 'Uvozi', false)
 };
 const CHANGE = {
+  festSet: (d, el) => { lss('dn2_fest', el.checked ? '1' : '0'); festSync(); render(); if (el.checked) festBurst(); },
+  snowSet: (d, el) => { lss('dn2_snow', el.checked ? '1' : '0'); festSync(); },
   obAge() { const y = +$('ob_y')?.value, m = +$('ob_m')?.value, box = $('ob_parent'); if (!box) return; box.classList.toggle('hide', !(y && m && ageFrom(y, m) < 15)); },
   setDate: (d, el) => { if (el.value) { S.date = el.value; render(); } },
   lmFiles: async (d, el) => { const f = [...el.files]; el.value = ''; if (!f.length) return; LM.textDraft = $('lm_text')?.value; const box = $('lm_ph'); if (box) box.insertAdjacentHTML('beforeend', f.map(() => '<div class="ph up skel">nalagam…</div>').join('')); await uploadFiles(f, LM.nid, LM.k, LM.date); const t = LM.textDraft; LM.addGrade = $('lm_ag')?.checked; LM.grade = $('lm_g')?.value || LM.grade; lmNotesForm(); if (t != null) $('lm_text').value = t; },
@@ -1738,4 +1865,5 @@ document.addEventListener('scroll', () => $('ctx').classList.add('hide'), true);
 // ============================================================ zagon
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { });
 setInterval(() => { if (U && U.role !== 'admin' && (S.view === 'home' || S.view === 'sched') && $('modal').classList.contains('hide') && !document.hidden) render(); }, 60000);
+festSync();
 boot();
