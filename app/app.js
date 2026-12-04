@@ -2,7 +2,7 @@
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
 const SITE = '../';
-const VER = '2.4.0';
+const VER = '2.4.1';
 
 // ============================================================ ikone
 const P = {
@@ -29,7 +29,7 @@ const P = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', alert: '<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.4L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/>',
   u_cup: '<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/>', u_flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.5 1.4 2 2.4 2.5 2.9z"/>',
-  u_swap: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>', u_note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', u_okc: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', u_ban: '<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>',
+  vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', u_swap: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>', u_note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', u_okc: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', u_ban: '<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>',
   u_chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', u_cards: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>', u_quiz: '<path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/>', u_sum: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   u_pin: '<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>', u_hw: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>', u_mailo: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>', u_palm: '<path d="M12 22V11M12 11c-2-4-6-5-9-4 3 0 6 2 7 5M12 11c2-4 6-5 9-4-3 0-6 2-7 5M12 11c0-4-2-7-5-8 2 2 3 5 3 8M12 11c0-4 2-7 5-8-2 2-3 5-3 8"/>',
   s_ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>', s_calc: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M8.5 6h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/>', s_sigma: '<path d="M18 4H6l6 8-6 8h12"/>',
@@ -128,7 +128,7 @@ function resize(file, max = 1600) {
 
 // ============================================================ stanje
 let U = null, CFG = {}, D = {}, A = { users: [], sent: [], stats: null };
-let S = { view: 'home', date: today(), week: false, nb: null, tab: 'nb', ai: { nid: null, mode: 'chat', chat: null, msgs: [], busy: false }, adm: 'users' };
+let S = { view: 'home', date: today(), week: false, nb: null, tab: 'nb', ai: { nid: null, mode: 'chat', chat: null, msgs: [], busy: false, voice: localStorage.getItem('dn2_santa_voice') !== '0' }, adm: 'users' };
 let SHARE = new URLSearchParams(location.search).get('share');
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
@@ -696,38 +696,41 @@ function vAi() {
   if (g) return `<div class="h1" style="margin:6px 2px 12px">Uči se <span class="beta">BETA</span></div>` + g;
   if (!A.nid) A.nid = (D.nb || [])[0]?.id || 'general';
   if (A.nid !== 'general' && !nbAny(A.nid)) A.nid = (D.nb || [])[0]?.id || 'general';
-  const gen = A.nid === 'general';
+  const gen = A.nid === 'general' || A.mode === 'santa';
   if (gen && A.mode === 'summary') A.mode = 'chat';
   const n = gen ? { id: 'general', name: 'Splošni pogovor' } : nbAny(A.nid), ph = gen ? [] : allPh().filter(p => p.nid === n.id), noOcr = ph.filter(p => !p.hasOcr).length;
   const lim = U.ai.limit || 0, used = D.aiUsed || 0, empty = !A.msgs.length;
   const modes = (gen ? [['chat', 'Pogovor', 'u_chat'], ['cards', 'Kartice', 'u_cards'], ['test', 'Test', 'u_quiz']] : [['chat', 'Pogovor', 'u_chat'], ['summary', 'Povzetek', 'u_sum'], ['cards', 'Kartice', 'u_cards'], ['test', 'Test', 'u_quiz']]).concat(U.ai.music ? [['music', 'Glasba', 's_music']] : []);
+  if (santaOn()) modes.unshift(['santa', 'Božiček', 'u_chat']);
+  if (A.mode === 'santa' && !santaOn()) A.mode = 'chat';
+  const santa = A.mode === 'santa';
   if (A.mode === 'music' && !U.ai.music) A.mode = 'chat';
-  const free = A.mode === 'chat' || A.mode === 'music' || gen, title = A.chat ? ((D.chats || []).find(c => c.id === A.chat)?.title || 'Pogovor') : 'Nov pogovor';
+  const free = A.mode === 'chat' || A.mode === 'music' || santa || gen, title = A.chat ? ((D.chats || []).find(c => c.id === A.chat)?.title || 'Pogovor') : 'Nov pogovor';
   const first = esc((U.name || '').split(' ')[0]);
   const hour = new Date().getHours(), greet = hour < 11 ? 'Dobro jutro' : hour < 18 ? 'Živjo' : 'Dober večer';
-  const sugg = A.mode === 'music' ? [['music', 'Napiši lestvico G-dur'], ['music', 'Razloži četrtinko in osminko'], ['music', 'Kaj je kvinta? Pokaži primer.'], ['music', 'Napiši kratko melodijo v 3/4 taktu']] : gen ? [['chat', 'Razloži mi fotosintezo po korakih'], ['chat', 'Kako rešim kvadratno enačbo?'], ['cards', 'Glavna mesta Evrope'], ['test', 'Druga svetovna vojna']]
+  const sugg = santa ? [['santa', 'Zakaj pozimi sneži?'], ['santa', 'Pomagaj mi z ulomki'], ['santa', 'Kako deluje fotosinteza?'], ['santa', 'Daj mi uganko za ponavljanje poštevanke']] : A.mode === 'music' ? [['music', 'Napiši lestvico G-dur'], ['music', 'Razloži četrtinko in osminko'], ['music', 'Kaj je kvinta? Pokaži primer.'], ['music', 'Napiši kratko melodijo v 3/4 taktu']] : gen ? [['chat', 'Razloži mi fotosintezo po korakih'], ['chat', 'Kako rešim kvadratno enačbo?'], ['cards', 'Glavna mesta Evrope'], ['test', 'Druga svetovna vojna']]
     : [['summary', 'Povzemi zvezek'], ['cards', 'Naredi kartice za ponavljanje'], ['test', 'Preizkusi moje znanje'], ['chat', 'Kaj je najpomembnejše za test?']];
-  const ph_ = A.mode === 'music' ? 'Vprašaj o glasbi ali pošlji fotografijo not …' : A.mode === 'chat' ? (gen ? 'Vprašaj karkoli …' : `Vprašaj o snovi iz zvezka ${n.name} …`) : gen ? 'Vpiši temo …' : 'Tema (neobvezno) …';
+  const ph_ = santa ? 'Vprašaj Božička …' : A.mode === 'music' ? 'Vprašaj o glasbi ali pošlji fotografijo not …' : A.mode === 'chat' ? (gen ? 'Vprašaj karkoli …' : `Vprašaj o snovi iz zvezka ${n.name} …`) : gen ? 'Vpiši temo …' : 'Tema (neobvezno) …';
   const composer = `<form class="composer" data-f="aiAsk">
-      ${(A.mode === 'music' || A.mode === 'chat') && A.img ? `<div class="imgchip"><img src="${A.img}" alt="Fotografija"><span class="grow xs">${A.mode === 'music' ? 'Fotografija notnega zapisa' : 'Fotografija za AI'}</span><button type="button" data-a="musicImgDel" aria-label="Odstrani">${ic('x', 'ic-s')}</button></div>` : ''}
+      ${(A.mode === 'music' || A.mode === 'chat' || santa) && A.img ? `<div class="imgchip"><img src="${A.img}" alt="Fotografija"><span class="grow xs">${A.mode === 'music' ? 'Fotografija notnega zapisa' : 'Fotografija za AI'}</span><button type="button" data-a="musicImgDel" aria-label="Odstrani">${ic('x', 'ic-s')}</button></div>` : ''}
       <textarea id="ai_q" rows="1" placeholder="${esc(ph_)}" maxlength="2000" ${A.busy ? 'disabled' : ''}></textarea>
       <div class="crow">
-        <label class="srcpill" title="Vir">${n.ro || !gen ? sIc(n, 'xs') : ic('u_chat', 'ic-s')}<select data-c="aiNb" aria-label="Vir"><option value="general" ${gen ? 'selected' : ''}>Splošni pogovor (brez zapiskov)</option><optgroup label="Moji zvezki">${(D.nb || []).map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)}</option>`).join('')}</optgroup>${(D.co || []).length ? `<optgroup label="Deljeni z mano">${D.co.map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)} (${esc(x.author)})</option>`).join('')}</optgroup>` : ''}</select>${ic('chev', 'ic-s')}</label>
-        ${A.mode === 'music' || A.mode === 'chat' ? `<label class="tog" title="Fotografiraj nalogo ali snov" aria-label="Fotografija">${ic('cam', 'ic-s')}<input type="file" accept="image/*" data-c="musicImg" hidden></label>` : ''}
+        ${santa ? `<button type="button" class="tog ${S.ai.voice !== false ? 'on' : ''}" data-a="santaVoice" title="Božiček odgovarja na glas">${ic('vol', 'ic-s')}<span>${S.ai.voice !== false ? 'Glas' : 'Tiho'}</span></button>` : ''}<label class="srcpill${santa ? ' hide' : ''}" title="Vir">${n.ro || !gen ? sIc(n, 'xs') : ic('u_chat', 'ic-s')}<select data-c="aiNb" aria-label="Vir"><option value="general" ${gen ? 'selected' : ''}>Splošni pogovor (brez zapiskov)</option><optgroup label="Moji zvezki">${(D.nb || []).map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)}</option>`).join('')}</optgroup>${(D.co || []).length ? `<optgroup label="Deljeni z mano">${D.co.map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)} (${esc(x.author)})</option>`).join('')}</optgroup>` : ''}</select>${ic('chev', 'ic-s')}</label>
+        ${A.mode === 'music' || A.mode === 'chat' || santa ? `<label class="tog" title="Fotografiraj nalogo ali snov" aria-label="Fotografija">${ic('cam', 'ic-s')}<input type="file" accept="image/*" data-c="musicImg" hidden></label>` : ''}
         ${A.mode === 'chat' ? `<button type="button" class="tog ${A.web ? 'on' : ''}" data-a="webToggle" title="Išči na spletu (Wikipedija)">${ic('globe', 'ic-s')}<span>Splet</span></button>` : ''}
         <span class="grow"></span>
         ${free ? `<button class="send" type="submit" ${A.busy ? 'disabled' : ''} aria-label="Pošlji">${ic('up')}</button>` : `<button class="btn btn-k btn-sm" type="button" data-a="aiRun" ${A.busy ? 'disabled' : ''}>${ic('spark', 'ic-s')} Pripravi ${{ summary: 'povzetek', cards: 'kartice', test: 'test' }[A.mode]}</button>`}
       </div></form>`;
-  const seg = `<div class="aimodes">${modes.map(([m, l, i]) => `<button class="${A.mode === m ? 'on' : ''}" data-a="aiMode" data-m="${m}">${ic(i, 'ic-s')}${l}${m === 'music' ? ' <span class="beta">DEMO</span>' : ''}</button>`).join('')}</div>`;
+  const seg = `<div class="aimodes">${modes.map(([m, l, i]) => `<button class="${A.mode === m ? 'on' : ''}${m === 'santa' ? ' santab' : ''}" data-a="aiMode" data-m="${m}">${m === 'santa' ? santaSvg('santai') : ic(i, 'ic-s')}${l}${m === 'music' ? ' <span class="beta">DEMO</span>' : ''}</button>`).join('')}</div>`;
   const ocrN = !gen && noOcr ? `<div class="ocrbar">${ic('info', 'ic-s')}<span class="grow">${noOcr} ${noOcr === 1 ? 'fotografija še ni prebrana' : noOcr === 2 ? 'fotografiji še nista prebrani' : noOcr < 5 ? 'fotografije še niso prebrane' : 'fotografij še ni prebranih'}</span><button data-a="aiOcr">Preberi</button></div>` : '';
   return `<div class="aiv ${empty ? 'empty' : ''}">
   <div class="aitop"><button class="ib" data-a="aiHist" aria-label="Zgodovina pogovorov">${ic('menu')}</button><div class="grow t">${esc(title)}</div><button class="ib" data-a="go" data-v="focus" aria-label="Fokus">${FT.phase ? `<span class="xs b">${fmtClock(focusLeft())}</span>` : ic('timer')}</button><button class="ib" data-a="aiNew" aria-label="Nov pogovor">${ic('newc')}</button></div>
-  ${empty ? `<div class="hero"><div class="mark">${ic('spark')}</div><h1>${greet}, ${first}.<br><span>${A.mode === 'music' ? 'Kaj se danes učiva o glasbi?' : 'Kaj se danes učiva?'}</span></h1></div>
+  ${empty ? `${santa ? `<div class="hero santah">${santaSvg('santabig')}<h1>Ho, ho, ho, ${first}!<br><span>Vprašaj me karkoli – odgovorim ti na glas.</span></h1></div>` : `<div class="hero"><div class="mark">${ic('spark')}</div><h1>${greet}, ${first}.<br><span>${A.mode === 'music' ? 'Kaj se danes učiva o glasbi?' : 'Kaj se danes učiva?'}</span></h1></div>`}
     ${seg}${ocrN}${composer}
     <div class="sugg">${sugg.map(([m, q]) => `<button data-a="aiSuggest" data-m="${m}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`
-  : `<div class="thread">${A.msgs.map(aiMsg).join('')}${A.busy ? `<div class="amsg"><div class="amark spin">${ic('spark')}</div><div class="thinking">Razmišljam …</div></div>` : ''}<div id="chatEnd"></div></div>
+  : `<div class="thread">${A.msgs.map(aiMsg).join('')}${A.busy ? `<div class="amsg"><div class="amark spin${santa ? ' sm' : ''}">${santa ? santaSvg() : ic('spark')}</div><div class="thinking">${santa ? 'Božiček razmišlja …' : 'Razmišljam …'}</div></div>` : ''}<div id="chatEnd"></div></div>
     <div class="dock">${seg}${ocrN}${composer}</div>`}
-  <p class="aifoot">AI se lahko zmoti – preveri pomembne podatke. ${gen ? '' : 'Odgovori temeljijo na tvojih zapiskih. '}AI krediti: ${used}/${U.ai.limit == null ? '∞' : U.ai.limit} ta mesec.${U.role === 'user' && PL().id !== 'ultra' ? ' Do 10 fotografij na pogovor in 30 na dan.' : ''}</p>
+  <p class="aifoot">${santa ? 'Božiček je AI pomočnik (umetna inteligenca), ne prava oseba. Glas ustvari tvoja naprava – nič se ne snema. Na voljo do 31. decembra. ' : ''}AI se lahko zmoti – preveri pomembne podatke. ${gen ? '' : 'Odgovori temeljijo na tvojih zapiskih. '}AI krediti: ${used}/${U.ai.limit == null ? '∞' : U.ai.limit} ta mesec.${U.role === 'user' && PL().id !== 'ultra' ? ' Do 10 fotografij na pogovor in 30 na dan.' : ''}</p>
   </div>`;
 }
 const AIL = '';
@@ -968,6 +971,7 @@ function aiMsg(m, idx) {
   if (m.role === 'user') return `<div class="umsg">${esc(m.content)}</div>`;
   let o; try { o = JSON.parse(m.content); } catch { o = { mode: 'chat', text: m.content }; }
   const tw = S.ai.tw === idx ? ' data-tw="1"' : '';
+  if (o.mode === 'santa') return `<div class="amsg santam" data-i="${idx}"><div class="amark sm">${santaSvg()}</div><div class="abody md"${tw}>${richText(o.text)}</div><div class="row" style="gap:6px;margin:6px 0 0 44px">${voiceOk() ? `<button class="btn btn-s btn-sm" data-a="santaSay" data-i="${idx}">${ic('vol', 'ic-s')} Poslušaj</button>` : ''}</div></div>`;
   if (o.mode === 'cards') { const a = parseJSON(o.text); if (a?.length) return `<div class="amsg"><div class="amark">${ic('spark')}</div><div class="abody">${cardsHtml(a, idx)}</div>${aiActs(idx)}</div>`; }
   if (o.mode === 'test') { const a = parseJSON(o.text); if (a?.length) return `<div class="amsg"><div class="amark">${ic('spark')}</div><div class="abody">${testHtml(a, idx)}</div>${aiActs(idx)}</div>`; }
   return `<div class="amsg"><div class="amark">${ic('spark')}</div><div class="abody md"${tw}>${richText(o.text)}</div>${srcHtml(o.web)}${aiActs(idx)}</div>`;
@@ -989,11 +993,12 @@ const QZ = {};
 function testHtml(a, idx) { const st = QZ[idx] || (QZ[idx] = {}); const n = Object.keys(st).length, ok = Object.entries(st).filter(([q, v]) => a[q] && v === a[q].c).length; return a.map((q, qi) => `<div class="qz"><b>${qi + 1}. ${esc(q.q)}</b>${(q.o || []).map((o, oi) => `<button data-a="qzPick" data-i="${idx}" data-q="${qi}" data-o="${oi}" class="${st[qi] != null ? (oi === q.c ? 'ok' : st[qi] === oi ? 'no' : '') : ''}" ${st[qi] != null ? 'disabled' : ''}>${'ABCD'[oi]}) ${esc(o)}</button>`).join('')}${st[qi] != null && q.e ? `<div class="ex">${esc(q.e)}</div>` : ''}</div>`).join('') + (n === a.length ? `<div class="notice g"><b>Rezultat: ${ok}/${a.length} (${Math.round(ok / a.length * 100)} %)</b></div>` : ''); }
 async function aiAsk(mode, message, opt = {}) {
   const A = S.ai; if (A.busy) return null;
-  const web = mode === 'chat' && !!A.web, image = mode === 'music' || mode === 'chat' ? A.img || null : null;
-  A.busy = true; A.msgs.push({ role: 'user', content: (image ? '📷 ' : '') + (message && (mode === 'chat' || mode === 'music') ? message : mode === 'music' ? '[fotografija notnega zapisa]' : mode === 'chat' ? '[fotografija]' : ({ summary: 'Pripravi povzetek', cards: 'Pripravi kartice', test: 'Pripravi test' }[mode] + (message ? ': ' + message : ''))) + (web ? ' 🌐' : '') }); if (!opt.quiet) render();
+  const web = mode === 'chat' && !!A.web, image = mode === 'music' || mode === 'chat' || mode === 'santa' ? A.img || null : null;
+  if (mode === 'santa') { santaStop(); if (A.voice !== false) santaUnlock(); }
+  A.busy = true; A.msgs.push({ role: 'user', content: (image ? '📷 ' : '') + (message && (mode === 'chat' || mode === 'music' || mode === 'santa') ? message : mode === 'music' ? '[fotografija notnega zapisa]' : mode === 'chat' || mode === 'santa' ? '[fotografija]' : ({ summary: 'Pripravi povzetek', cards: 'Pripravi kartice', test: 'Pripravi test' }[mode] + (message ? ': ' + message : ''))) + (web ? ' 🌐' : '') }); if (!opt.quiet) render();
   let reply = null;
   try {
-    const r = await api('/ai/ask', { nid: A.nid, mode, message, chatId: A.chat, web, image: image || undefined }); A.img = null;
+    const r = await api('/ai/ask', { nid: mode === 'santa' ? 'general' : A.nid, mode, message, chatId: A.chat, web, image: image || undefined }); A.img = null;
     A.chat = r.chatId; A.msgs.push({ role: 'ai', content: JSON.stringify({ mode: r.mode, text: r.reply, web: r.web }) }); A.tw = A.msgs.length - 1; D.aiUsed = (D.aiUsed || 0) + 1 + (web ? 0 : 0);
     reply = r.reply;
     if (mode !== 'music' && !r.general && !r.sources.photos && !r.sources.texts) toast('V zvezku ni prebranih zapiskov – odgovor je splošen.', true);
@@ -1001,6 +1006,7 @@ async function aiAsk(mode, message, opt = {}) {
     const ch = await api('/ai/chats'); D.chats = ch.chats;
   } catch (e) { A.msgs.pop(); if (e.message !== '__gate') toast(e.message, true); }
   A.busy = false; if (!opt.quiet) render();
+  if (reply && mode === 'santa' && A.voice !== false) setTimeout(() => santaSay(A.msgs.length - 1), 150);
   return reply;
 }
 
@@ -1318,7 +1324,7 @@ function userRow(u) {
   if (u.status === 'invited') acts.push(`<button class="btn btn-s btn-sm" data-a="uState" data-do="invite" data-id="${u.id}">Pošlji znova</button>`);
   if (['active', 'onboard', 'parent'].includes(u.status)) acts.push(`<button class="btn btn-s btn-i" data-a="uMenu" data-id="${u.id}" title="Več">${ic('menu', 'ic-s')}</button>`);
   return `<div class="it" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>${esc(u.name)}</b> ${u.username ? `<span class="mut sm">@${esc(u.username)}</span>` : ''}<div class="mut xs">${esc(u.email)}</div>
-    <div class="row-w" style="gap:5px;margin-top:5px">${planPill(u.plan, A.plans?.[u.plan]?.name)}${st}${u.minor ? '<span class="pill">&lt;15</span>' : ''}${u.status !== 'queued' && u.status !== 'invited' ? `<span class="pill">${ic('spark', 'ic-s')} ${u.ai_used || 0}/${u.cr_limit == null ? '∞' : u.cr_limit}</span>${u.nb_limit !== 0 ? `<span class="pill">${u.nbs}${u.nb_limit == null ? '' : '/' + u.nb_limit} zv. · ${mb(u.bytes)}</span>` : ''}<span class="pill">aktiven ${since(u.last_active)}</span>` : ''}${u.nb_purge_at ? `<span class="pill r">zvezki do ${fmtS(new Date(u.nb_purge_at).toISOString().slice(0, 10))}</span>` : ''}</div></div>
+    <div class="row-w" style="gap:5px;margin-top:5px">${planPill(u.plan, A.plans?.[u.plan]?.name)}${st}${u.ai_voice ? '<span class="pill r">🎅 Božiček</span>' : ''}${u.minor ? '<span class="pill">&lt;15</span>' : ''}${u.status !== 'queued' && u.status !== 'invited' ? `<span class="pill">${ic('spark', 'ic-s')} ${u.ai_used || 0}/${u.cr_limit == null ? '∞' : u.cr_limit}</span>${u.nb_limit !== 0 ? `<span class="pill">${u.nbs}${u.nb_limit == null ? '' : '/' + u.nb_limit} zv. · ${mb(u.bytes)}</span>` : ''}<span class="pill">aktiven ${since(u.last_active)}</span>` : ''}${u.nb_purge_at ? `<span class="pill r">zvezki do ${fmtS(new Date(u.nb_purge_at).toISOString().slice(0, 10))}</span>` : ''}</div></div>
     <div class="row" style="gap:6px">${acts.join('')}${u.status !== 'queued' && u.status !== 'invited' ? `<button class="btn btn-s btn-i" data-a="msgForm" data-id="${u.id}" title="Sporočilo">${ic('send', 'ic-s')}</button>` : ''}<button class="btn btn-s btn-i" data-a="userForm" data-id="${u.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${u.id}" title="Izbriši">${ic('trash', 'ic-s')}</button></div></div>`;
 }
 function uMenu(id) {
@@ -1328,6 +1334,35 @@ function uMenu(id) {
     <button class="opt" data-a="uState" data-do="queue" data-id="${id}">${tile('users', 30, 80, 'md')}<span><b>Premakni v čakalno vrsto</b><small>Sprosti mesto za naslednjega. Zvezki se hranijo 30 dni.</small></span></button>
     <button class="opt" data-a="userLogout" data-id="${id}">${tile('out', 0, 0, 'md')}<span><b>Odjavi z vseh naprav</b><small>Uporabnik se mora znova prijaviti.</small></span></button>`);
 }
+
+// ============================================================ ZVOČNO UČENJE: BOŽIČEK (2.4.1, do konca decembra)
+// Glas ustvari naprava (Web Speech API) – nič se ne snema, mikrofon se ne uporablja.
+const santaSvg = (cls = 'santa') => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="17" fill="#fcd9bd"/><path d="M12 30c2-14 12-22 24-22 8 0 14 5 17 10l5 10-6 1-3-6c-3 2-8 3-14 3H12z" fill="#dc2626"/><circle cx="57" cy="30" r="5" fill="#fff"/><rect x="10" y="26" width="38" height="8" rx="4" fill="#fff"/><circle cx="25" cy="38" r="2.2" fill="#1f2937"/><circle cx="39" cy="38" r="2.2" fill="#1f2937"/><circle cx="21" cy="43" r="3" fill="#fda4af" opacity=".8"/><circle cx="43" cy="43" r="3" fill="#fda4af" opacity=".8"/><path d="M14 42c0 12 8 20 18 20s18-8 18-20c-3 3-6 4-9 4-2-3-5-4-9-4s-7 1-9 4c-3 0-6-1-9-4z" fill="#fff"/><ellipse cx="32" cy="45" rx="4" ry="3" fill="#f87171"/><path class="smouth" d="M28 51q4 3 8 0" stroke="#e11d48" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const SANTA = { speaking: null, warned: false };
+const santaOn = () => !!U?.ai?.voice;
+const voiceOk = () => 'speechSynthesis' in window;
+function santaVoice() {
+  if (!voiceOk()) return null;
+  const v = speechSynthesis.getVoices().filter(x => /^sl/i.test(x.lang));
+  return v.find(x => x.localService) || v[0] || null;
+}
+const speechText = t => String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/\$\$?([^$]+)\$\$?/g, '$1').replace(/[*_#`>|~\[\]]/g, '').replace(/\\[a-z]+/gi, ' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
+function santaUnlock() { try { if (voiceOk()) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; speechSynthesis.speak(u); } } catch { } }
+function santaStop() { try { speechSynthesis.cancel(); } catch { } SANTA.speaking = null; document.querySelectorAll('.amsg.talk').forEach(e => e.classList.remove('talk')); document.querySelectorAll('[data-a=santaSay]').forEach(b => b.innerHTML = `${ic('vol', 'ic-s')} Poslušaj`); }
+function santaSay(idx) {
+  if (!voiceOk()) return toast('Ta brskalnik ne podpira govora. Odgovor je napisan.', true);
+  if (SANTA.speaking === idx) return santaStop();
+  santaStop();
+  const m = S.ai.msgs[idx]; if (!m) return; let o; try { o = JSON.parse(m.content); } catch { o = { text: m.content }; }
+  const v = santaVoice();
+  if (!v) { if (!SANTA.warned) { SANTA.warned = true; toast('Na tej napravi ni slovenskega glasu – Božiček ti odgovarja samo pisno. Slovenski glas dodaš v nastavitvah telefona (Pretvorba besedila v govor).', true); } return; }
+  const u = new SpeechSynthesisUtterance(speechText(o.text)); try { u.voice = v; } catch { } u.lang = v.lang; u.pitch = .55; u.rate = .9;
+  const el = document.querySelector(`.amsg[data-i="${idx}"]`), b = el?.querySelector('[data-a=santaSay]');
+  u.onstart = () => { SANTA.speaking = idx; el?.classList.add('talk'); if (b) b.innerHTML = `${ic('x', 'ic-s')} Ustavi`; };
+  u.onend = u.onerror = () => { if (SANTA.speaking === idx) santaStop(); };
+  speechSynthesis.speak(u);
+}
+if (voiceOk()) speechSynthesis.onvoiceschanged = () => { };
 
 // ============================================================ PRAZNIKI (29. 11. – 6. 1.)
 const festSeason = (d = new Date()) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 || (m === 11 && day >= 29) || (m === 1 && day <= 6); };
@@ -1770,7 +1805,8 @@ function userForm(id) {
     ${id && u.status !== 'queued' ? '<p class="hint">Če uporabnik izgubi zvezke (paket Učitelj), se hranijo še 30 dni. Če se paket v tem času spremeni nazaj, ostanejo.</p>' : ''}</div>
   <div class="row"><div class="field grow"><label class="lbl" for="uf_c">AI krediti / mesec</label><input id="uf_c" type="number" min="0" class="inp" placeholder="po paketu" value="${u.credits ?? ''}"></div><div class="field grow"><label class="lbl" for="uf_m">Največ zvezkov</label><input id="uf_m" type="number" min="0" class="inp" placeholder="po paketu" value="${u.max_nb ?? ''}"></div></div>
   <p class="hint" style="margin:-6px 0 12px">Prazno = kot določa paket. 1 kredit = 1 vprašanje ali naloga za AI.</p>
-  <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="uf_mu" ${u.ai_music ? 'checked' : ''}><span>Glasbeni AI <span class="beta">DEMO</span> <span class="mut xs">(notni zapisi)</span></span></label>
+  <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="uf_mu" ${u.ai_music ? 'checked' : ''}><span>Glasbeni AI <span class="beta">DEMO</span> <span class="mut xs">(notni zapisi)</span></span></label>
+  <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="uf_vo" ${u.ai_voice ? 'checked' : ''}><span>Zvočno učenje – Božiček 🎅 <span class="mut xs">(AI odgovarja na glas; samo do 31. 12.)</span></span></label>
   ${id && u.has_pw ? `<div class="field"><label class="lbl" for="uf_p">Ponastavi geslo (neobvezno)</label><input id="uf_p" class="inp" autocomplete="off" placeholder="vsaj 8 znakov"><p class="hint">Uporabnik ga bo moral ob prvi prijavi zamenjati.</p></div>` : ''}
   <div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="userSave" data-id="${id || ''}">${id ? 'Shrani' : se.used >= se.limit ? 'Dodaj v čakalno vrsto' : 'Pošlji povabilo'}</button></div>`);
 }
@@ -1935,7 +1971,8 @@ const ACT = {
   makePdf,
   aiFor: d => { S.ai = { nid: d.id, mode: 'chat', chat: null, msgs: [], busy: false, web: S.ai.web }; go('ai'); },
   async aiConsent() { if (!$('ai_ok').checked) return toast('Za vklop potrdi, da razumeš pogoje.', true); try { U = (await api('/me/settings', { aiConsent: true })).user; render(); } catch (e) { toast(e.message, true); } },
-  aiMode: d => { S.ai.mode = d.m; S.ai.chat = null; S.ai.msgs = []; render(); }, aiNew: () => { closeModal(); S.ai.chat = null; S.ai.msgs = []; render(); setTimeout(() => $('ai_q')?.focus(), 50); },
+  santaSay: d => santaSay(+d.i), santaVoice: () => { S.ai.voice = S.ai.voice === false; if (!S.ai.voice) santaStop(); try { localStorage.setItem('dn2_santa_voice', S.ai.voice ? '1' : '0'); } catch { } render(); },
+  aiMode: d => { santaStop(); S.ai.mode = d.m; S.ai.chat = null; S.ai.msgs = []; render(); }, aiNew: () => { closeModal(); S.ai.chat = null; S.ai.msgs = []; render(); setTimeout(() => $('ai_q')?.focus(), 50); },
   aiRun: () => aiAsk(S.ai.mode, $('ai_q')?.value.trim() || undefined), aiOcr,
   abcPlay: (d, el) => abcPlay(+d.i, el), abcCopy: d => navigator.clipboard?.writeText(d.src).then(() => toast('Zapis ABC kopiran.')),
   musicImgDel: () => { S.ai.img = null; render(); },
@@ -1970,7 +2007,7 @@ const ACT = {
   async itDel(d) { await api('/item/delete', { id: d.id }); closeModal(); D.items = D.items.filter(x => x.id !== d.id); render(); },
   // admin
   userForm: d => userForm(d.id), msgForm: d => msgForm(d.id),
-  async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
+  async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked, aiVoice: $('uf_vo').checked }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
   ufPlan: d => { UF.plan = d.p; document.querySelectorAll('#uf_pl button').forEach(b => b.classList.toggle('on', b.dataset.p === d.p)); },
   uMenu: d => uMenu(d.id),
   async uState(d) {
@@ -2028,7 +2065,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && CHANGE[el.dataset.c]) CHANGE[el.dataset.c](el.dataset, el, e); });
 document.addEventListener('input', e => { const el = e.target.closest('[data-c=gradeTyped]'); if (el) CHANGE.gradeTyped(el.dataset, el); if (e.target.id === 'sq') { SQ.q = e.target.value; searchRun(); } });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-f]'); if (!f) return; e.preventDefault(); if (f.dataset.f === 'openLink') { const m = /share=([A-Za-z0-9_-]{8,40})/.exec($('pl_u').value) || /^([A-Za-z0-9_-]{16,40})$/.exec($('pl_u').value.trim()); if (!m) return toast('To ni povezava do deljenega zvezka.', true); closeModal(); SHARE = m[1]; openShared(); return; }
-  if (f.dataset.f === 'aiAsk') { const q = $('ai_q').value.trim(); if (q || ((S.ai.mode === 'music' || S.ai.mode === 'chat') && S.ai.img)) aiAsk(S.ai.mode, q); return; } FORMS[f.dataset.f]?.(); });
+  if (f.dataset.f === 'aiAsk') { const q = $('ai_q').value.trim(); if (q || ((S.ai.mode === 'music' || S.ai.mode === 'chat' || S.ai.mode === 'santa') && S.ai.img)) aiAsk(S.ai.mode, q); return; } FORMS[f.dataset.f]?.(); });
 document.addEventListener('scroll', () => $('ctx').classList.add('hide'), true);
 
 // ============================================================ zagon
