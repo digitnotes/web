@@ -533,3 +533,31 @@ mark{background:rgba(250,204,21,.4);color:inherit;border-radius:4px;padding:0 2p
 @media(prefers-reduced-motion:reduce){.sleigh,.fw,.win,.gconf i{animation:none}.sleigh{display:none}}
 .fprog{margin-top:10px;height:8px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;max-width:190px}
 .fprog i{display:block;height:100%;border-radius:6px;background:repeating-linear-gradient(-45deg,#ef4444 0 6px,#fff 6px 12px);box-shadow:0 0 10px rgba(239,68,68,.6);transition:width .6s}
+
+/* ================= 2.4: paketi, čakalna vrsta, statistika */
+.plangrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plangrid button{text-align:left;padding:10px 12px;border-radius:14px;background:var(--fill);border:2px solid transparent;display:flex;flex-direction:column;gap:2px;transition:.15s}
+.plangrid button b{font-size:14px}.plangrid button small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.plangrid button.on{border-color:var(--g500);background:var(--g50)}
+.plangrid button:last-child{grid-column:span 2;background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(219,39,119,.1))}
+.plangrid button:last-child.on{border-color:#a855f7}
+.seatcard{margin-bottom:14px}.seatcard .sv,.stile .sv{font-size:30px;font-weight:850;letter-spacing:-.03em;line-height:1.1}
+.seats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seats i{width:26px;height:26px;border-radius:9px;background:var(--fill);border:2px dashed var(--line)}
+.seats i.on{background:linear-gradient(135deg,var(--g400),var(--g600));border:0}
+.seats i.over{background:#f97316;border:0}
+.qrow{display:flex;align-items:flex-start}.qrow .qn{font-weight:850;font-size:18px;color:var(--mut2);padding:16px 0 0 14px;min-width:34px}
+.qrow .it{flex:1;border:0!important}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.stile .sv{font-size:24px;margin:2px 0}
+.achart{width:100%;height:auto;display:block}.achart rect{transition:opacity .15s}.achart rect:hover{opacity:.7}
+.achart .axl{font-size:9px;fill:var(--mut)}
+.ustab{overflow-x:auto;padding:0}.ustab table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.ustab th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line)}
+.ustab td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}.ustab tr:last-child td{border-bottom:0}
+.ustab td .pill{margin-top:4px;font-size:10.5px}
+.plancard .pcmeter{margin-top:10px}.plancard .pcmeter .row{margin-bottom:5px}
+.invcd{display:flex;align-items:center;justify-content:space-between;background:var(--g50);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.invcd b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--g700);letter-spacing:.02em}
+[data-theme=dark] .plangrid button.on{background:rgba(16,185,129,.12)}
+.seg button{white-space:nowrap}

@@ -2,7 +2,7 @@
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
 const SITE = '../';
-const VER = '2.3.0';
+const VER = '2.4.0';
 
 // ============================================================ ikone
 const P = {
@@ -29,7 +29,7 @@ const P = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', alert: '<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.4L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/>',
   u_cup: '<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/>', u_flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.5 1.4 2 2.4 2.5 2.9z"/>',
-  u_note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', u_okc: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', u_ban: '<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>',
+  u_swap: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>', u_note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', u_okc: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', u_ban: '<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>',
   u_chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', u_cards: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>', u_quiz: '<path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/>', u_sum: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   u_pin: '<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>', u_hw: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>', u_mailo: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>', u_palm: '<path d="M12 22V11M12 11c-2-4-6-5-9-4 3 0 6 2 7 5M12 11c2-4 6-5 9-4-3 0-6 2-7 5M12 11c0-4-2-7-5-8 2 2 3 5 3 8M12 11c0-4 2-7 5-8-2 2-3 5-3 8"/>',
   s_ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>', s_calc: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M8.5 6h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/>', s_sigma: '<path d="M18 4H6l6 8-6 8h12"/>',
@@ -135,6 +135,8 @@ const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator
 async function boot() {
   try { CFG = await fetch(API + '/config').then(r => r.json()); } catch { CFG = {}; }
   if (!API) return renderFatal('Strežnik ni nastavljen. V datoteki app/config.js vpiši naslov strežnika.');
+  const invT = new URLSearchParams(location.search).get('invite');
+  if (invT) return renderInvite(invT);
   if (!TOK) return renderLogin();
   try { const r = await api('/me'); U = r.user; await afterLogin(); }
   catch (e) { if (e.message !== '__gate') renderLogin(); }
@@ -151,7 +153,7 @@ function gate() { // vrne true, če je uporabnik ustavljen pred aplikacijo
 async function afterLogin() {
   if (gate()) return;
   if (U.role === 'admin') { S.view = 'admin'; await loadAdmin(); }
-  else { await loadData(); const qv = new URLSearchParams(location.search).get('v'); S.view = SHARE ? 'shared' : ['sched', 'nbs', 'ai', 'grades'].includes(qv) ? qv : 'home'; pushSync(); startPolling(); }
+  else { await loadData(); const qv = new URLSearchParams(location.search).get('v'); S.view = !hasNB() ? 'ai' : SHARE ? 'shared' : ['sched', 'nbs', 'ai', 'grades'].includes(qv) && (qv !== 'sched' || hasTT()) ? qv : 'home'; pushSync(); startPolling(); }
   render();
   if (U.mustChange) pwForce();
   if (SHARE && U.role !== 'admin') openShared();
@@ -192,6 +194,12 @@ function renderLogin(err) {
   $('app').innerHTML = authShell(h);
 }
 const FORMS = {
+  async invite() {
+    const e = $('inv_err'), p1 = $('iv_p').value;
+    if (p1 !== $('iv_r').value) { e.innerHTML = '<div class="err">Gesli se ne ujemata.</div>'; return; }
+    try { const r = await api('/invite/accept', { t: INV.tok, username: $('iv_u').value.trim(), password: p1 }); clearInterval(INV.iv); history.replaceState(null, '', location.pathname); TOK = r.token; localStorage.setItem(TOKEN_KEY, TOK); U = r.user; await afterLogin(); }
+    catch (er) { if (er.message !== '__gate') e.innerHTML = `<div class="err">${esc(er.message)}</div>`; }
+  },
   async login() {
     const b = document.querySelector('[data-f=login] button[type=submit]'); b.disabled = true;
     try { const r = await api('/auth/login', { login: $('lu').value.trim(), password: $('lp').value }); TOK = r.token; localStorage.setItem(TOKEN_KEY, TOK); U = r.user; await afterLogin(); }
@@ -273,23 +281,24 @@ const gChip = (g, big) => `<span class="gc ${gcat(g.gtype)}${big ? ' big' : ''}"
 
 // ============================================================ OKVIR
 const NAV = [['home', 'Domov', 'home'], ['sched', 'Urnik', 'cal'], ['nbs', 'Zvezki', 'book'], ['ai', 'Uči se', 'spark'], ['grades', 'Ocene', 'star']];
-const NAV_A = [['admin', 'Uporabniki', 'users'], ['amsg', 'Sporočila', 'send'], ['asys', 'Sistem', 'db']];
+const NAV_A = [['admin', 'Uporabniki', 'users'], ['astat', 'Statistika', 'chart'], ['amsg', 'Sporočila', 'send'], ['asys', 'Sistem', 'db']];
 function shell(inner) {
-  const items = U.role === 'admin' ? NAV_A : NAV, act = { nb: 'nbs', shared: 'nbs', set: 'set', focus: 'ai', grade: 'grades' }[S.view] || S.view;
+  const items = U.role === 'admin' ? NAV_A : NAV.filter(([v]) => (v !== 'sched' || hasTT()) && (v === 'ai' || hasNB())), act = { nb: 'nbs', shared: 'nbs', set: 'set', focus: 'ai', grade: 'grades' }[S.view] || S.view;
   const un = (D.inbox || []).filter(m => !m.read).length;
   const demo = U.role === 'demo' ? `<div class="demobar"><span class="dot"></span><span class="grow"><b>DEMO račun</b> · tako aplikacijo vidijo uporabniki${CFG.maintenance ? ' · <b>vzdrževanje je vklopljeno</b>' : ''}</span><button data-a="demoExit">${ic('l', 'ic-s')} Nazaj na admin</button></div>` : '';
   return `<div class="app">${demo}<header class="top" id="top">${garland()}<div class="topin">
-    <a class="brand" href="#" data-a="go" data-v="${U.role === 'admin' ? 'admin' : 'home'}"><img src="${LOGO()}" alt="">DigitNotes${U.role === 'demo' ? '<span class="dpill">DEMO</span>' : ''}</a><span style="flex:1"></span>
-    ${U.role !== 'admin' ? `<button class="topbtn" data-a="go" data-v="search" aria-label="Iskanje">${ic('search')}</button>` : ''}
+    <a class="brand" href="#" data-a="go" data-v="${U.role === 'admin' ? 'admin' : hasNB() ? 'home' : 'ai'}"><img src="${LOGO()}" alt="">DigitNotes${U.role === 'demo' ? '<span class="dpill">DEMO</span>' : ''}</a><span style="flex:1"></span>
+    ${U.role !== 'admin' && hasNB() ? `<button class="topbtn" data-a="go" data-v="search" aria-label="Iskanje">${ic('search')}</button>` : ''}
     ${U.role !== 'admin' ? `<button class="topbtn" data-a="openInbox" aria-label="Obvestila">${ic('bell')}${un ? `<span class="badge">${un}</span>` : ''}</button>` : ''}
     <button class="topbtn" data-a="go" data-v="set" aria-label="Nastavitve">${ic('gear')}</button></div></header>
     <main class="wrap" id="main"><div class="${S.view !== LASTVIEW ? 'view' : ''}">${inner}</div></main>
-    <nav class="nav">${items.map(([v, l, i]) => `<button class="${act === v ? 'on' : ''}" data-a="go" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('')}</nav></div>`;
+    ${items.length < 2 ? '' : `<nav class="nav">`}${items.length < 2 ? '' : items.map(([v, l, i]) => `<button class="${act === v ? 'on' : ''}" data-a="go" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join('') + '</nav>'}</div>`;
 }
 let LASTVIEW = null;
 function render() {
   if (!U || gate()) return;
-  const V = U.role === 'admin' ? { admin: vAdmin, amsg: vAdminMsg, asys: vAdminSys, set: vSet } : { home: vHome, sched: vSched, nbs: vNbs, nb: vNb, shared: vShared, ai: vAi, grades: vGrades, grade: vGrade, set: vSet, search: vSearch, focus: vFocus };
+  if (U.role === 'user') { if (!hasNB() && !['ai', 'set'].includes(S.view)) S.view = 'ai'; if (!hasTT() && S.view === 'sched') S.view = 'home'; }
+  const V = U.role === 'admin' ? { admin: vAdmin, astat: vAdminStat, amsg: vAdminMsg, asys: vAdminSys, set: vSet } : { home: vHome, sched: vSched, nbs: vNbs, nb: vNb, shared: vShared, ai: vAi, grades: vGrades, grade: vGrade, set: vSet, search: vSearch, focus: vFocus };
   const f = V[S.view] || V[U.role === 'admin' ? 'admin' : 'home'];
   const ae = document.activeElement, keep = ae && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   $('app').innerHTML = shell(f()); LASTVIEW = S.view; hydrate(); tick(); focusTick();
@@ -343,10 +352,10 @@ function lessonRow(date, h, compact) {
   const s = slot(date, h), st = status(date, h);
   if (!s) return compact ? '' : `<div class="free"><b style="width:22px;text-align:center">${h}.</b>prosto<span style="margin-left:auto">${trng(h)}</span></div>`;
   if (s.malica) return `<div class="malica"><b style="width:22px;text-align:center">${h}.</b>${ic('u_cup', 'ic-s')} Malica<span style="margin-left:auto;font-weight:500;font-size:12px">${trng(h)}</span></div>`;
-  const n = nbOf(s.nid), l = D.lsMap[date + '_' + h], pc = (D.ph || []).filter(p => p.lk === date + '_' + h).length;
+  const l = D.lsMap[date + '_' + h], sub = l?.kind === 'sub' ? nbOf(l.nid) : null, n = sub || nbOf(s.nid), pc = (D.ph || []).filter(p => p.lk === date + '_' + h).length;
   const nowCls = date === today() && nowMin() >= toMin(tm(h)[0]) && nowMin() < toMin(tm(h)[1]) ? ' now' : '';
   const pln = (D.grades || []).find(g => g.st === 'plan' && g.date === date && g.h === h);
-  const icons = (l?.kind === 'notes' ? `<span title="Zapiski" class="row" style="gap:3px">${ic('u_note', 'ic-s')}${pc ? `<small class="xs">${pc}</small>` : ''}</span>` : '') + (l?.kind === 'nonotes' ? `<span title="Brez zapiskov" style="color:var(--g600)">${ic('u_okc', 'ic-s')}</span>` : '') + (l?.grade ? gChip(l) : '') + (l?.kind === 'cancel' ? '<span class="xs">odpadla</span>' : '') + (st === 'red' ? `<span style="color:var(--red600)">${ic('alert', 'ic-s')}</span>` : '') + (st === 'ok' && !l?.grade && l?.kind !== 'nonotes' && l?.kind !== 'notes' ? ic('check', 'ic-s') : '');
+  const icons = (sub ? `<span class="pill b" style="font-size:10.5px;padding:1px 7px" title="namesto ${esc(nbOf(s.nid)?.name || '')}">nadomeščanje</span>` : '') + ((l?.kind === 'notes' || (sub && (pc || l.text))) ? `<span title="Zapiski" class="row" style="gap:3px">${ic('u_note', 'ic-s')}${pc ? `<small class="xs">${pc}</small>` : ''}</span>` : '') + (l?.kind === 'nonotes' ? `<span title="Brez zapiskov" style="color:var(--g600)">${ic('u_okc', 'ic-s')}</span>` : '') + (l?.grade ? gChip(l) : '') + (l?.kind === 'cancel' ? '<span class="xs">odpadla</span>' : '') + (st === 'red' ? `<span style="color:var(--red600)">${ic('alert', 'ic-s')}</span>` : '') + (st === 'ok' && !l?.grade && l?.kind !== 'nonotes' && l?.kind !== 'notes' ? ic('check', 'ic-s') : '');
   return `<button class="lesson ${st}${nowCls}" data-a="openLesson" data-d="${date}" data-h="${h}"><span class="n">${h}.</span>${sIc(n)}<span class="grow"><span class="t">${esc(n?.name || '(izbrisan zvezek)')}${pln ? ` <span class="pill ${gcat(pln.gtype) === 'p' ? 'r' : 'o'}" style="font-size:10.5px;padding:1px 7px;vertical-align:1px">${gWord(pln.gtype).toLowerCase()}</span>` : ''}</span><span class="s">${trng(h)}${s.teacher ? ' · ' + esc(s.teacher) : ''}${st === 'red' ? ' · <b style="color:var(--red600)">vpiši uro</b>' : ''}</span></span><span class="st">${icons}</span></button>`;
 }
 function dayList(date, compact) {
@@ -363,6 +372,22 @@ function vHome() {
   const items = (D.items || []).filter(i => !i.done && i.due >= t).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6);
   const hr = new Date().getHours(), greet = hr < 10 ? 'Dobro jutro' : hr < 18 ? 'Dober dan' : 'Dober večer';
   const red = []; for (let i = 0; i <= 7; i++) { const d = addD(t, -i); for (const h of daySlots(d)) if (status(d, h) === 'red') red.push([d, h]); }
+  if (!hasTT()) {
+    const z = homeNoTT();
+    return `${installCard()}${notifCard()}
+  <div class="hello"><div><div class="mut sm">${greet}</div><div class="h1">Živjo, <span style="color:var(--g700)">${esc((U.name || '').split(' ')[0])}</span>!</div></div><div style="text-align:right"><div class="mut xs" style="text-transform:capitalize">${fmtD(t)}</div><div class="clock" id="clock"></div></div></div>
+  ${festCard()}
+  <div class="stats">
+    <div class="chip fire" style="--x:1"><span class="row" style="gap:6px">${ic('cam')}${z.phW}</span><small>${z.phW === 1 ? 'fotografija' : z.phW === 2 ? 'fotografiji' : z.phW < 5 && z.phW ? 'fotografije' : 'fotografij'} ta teden</small></div>
+    <div class="chip next">${z.nx ? `<span class="row" style="gap:8px">${ic('clock')}${z.nd === 0 ? 'danes' : z.nd === 1 ? 'jutri' : fmtS(z.nx.due)}</span><small>${esc(z.nx.title)}</small>` : `${ic('check')}<small>ni prihajajočih rokov</small>`}</div>
+  </div>
+  <div class="quick"><button data-a="go" data-v="search">${tile('search', 214, 85)}Iskanje</button><button data-a="go" data-v="focus">${tile('timer', 22, 88)}${FT.phase ? fmtClock(focusLeft()) : 'Fokus'}</button><button data-a="go" data-v="ai">${tile('spark', 268, 70)}Vprašaj AI</button><button data-a="itemForm">${tile('u_pin', 152, 62)}Nov rok</button></div>
+  ${(() => { const l = plans().filter(g => g.st === 'plan' && (planReached(g) || g.date <= addD(today(), 7))); return l.length ? `<h2 class="h2">${ic('cal')} Ocenjevanja</h2><div class="card list">${l.slice(0, 5).map(g => planRow(g, true)).join('')}</div>` : ''; })()}
+  <h2 class="h2">${ic('book')} Zadnji zvezki <button class="btn btn-s btn-sm r" data-a="go" data-v="nbs">Vsi</button></h2>
+  ${z.nbs.length ? `<div class="card list">${z.nbs.map(n => { const c = (D.ph || []).filter(p => p.nid === n.id).length; return `<button class="it" style="width:100%;text-align:left" data-a="openNb" data-id="${n.id}">${sIc(n, 'sm')}<div class="grow"><b>${esc(n.name)}</b><div class="mut xs">${nphoto(c)}</div></div>${ic('r', 'ic-s')}</button>`; }).join('')}</div>` : `<div class="card empty sm">Še nimaš zvezkov. <button class="btn btn-p btn-sm" style="margin-top:10px" data-a="setTab" data-t="nb">Dodaj zvezek</button></div>`}
+  <h2 class="h2">${ic('clock')} Roki <button class="btn btn-s btn-sm r" data-a="itemForm">${ic('plus', 'ic-s')} Dodaj</button></h2>
+  ${z.items.length ? `<div class="card list">${z.items.slice(0, 6).map(itemRow).join('')}</div>` : `<div class="card empty sm">Ni prihajajočih testov ali nalog. Dodaj jih in dan prej dobiš opomnik.</div>`}`;
+  }
   return `${installCard()}${notifCard()}
   <div class="hello"><div><div class="mut sm">${greet}</div><div class="h1">Živjo, <span style="color:var(--g700)">${esc((U.name || '').split(' ')[0])}</span>!</div></div><div style="text-align:right"><div class="mut xs" style="text-transform:capitalize">${fmtD(t)}</div><div class="clock" id="clock"></div></div></div>
   ${festCard()}
@@ -398,29 +423,40 @@ function openLesson(date, h) {
   const s = slot(date, h); if (!s || s.malica) return;
   const n = nbOf(s.nid); if (!n) return toast('Zvezek za to uro ne obstaja več.', true);
   const k = date + '_' + h, l = D.lsMap[k];
-  LM = { date, h, k, nid: s.nid, n, s, rec: l ? { ...l } : null, kind: l?.kind || null, grade: l?.grade || '', gtype: l?.gtype ? GT.find(x => x[2] === gcat(l.gtype))[0] : 'Ustna', addGrade: !!(l?.grade) };
+  const sn = l?.kind === 'sub' ? nbOf(l.nid) : null;
+  LM = { date, h, k, nid: sn ? l.nid : s.nid, n: sn || n, on: n, origNid: s.nid, s, rec: l ? { ...l } : null, kind: l?.kind || null, grade: l?.grade || '', gtype: l?.gtype ? GT.find(x => x[2] === gcat(l.gtype))[0] : 'Ustna', addGrade: !!(l?.grade) };
   if (date > today()) return lmChoose(true);
   l ? lmSummary() : lmChoose();
 }
-const lmHead = () => sheetHead(esc(LM.n.name), `${LM.h}. ura · ${trng(LM.h)} · ${fmtD(LM.date)}${LM.s.teacher ? ' · ' + esc(LM.s.teacher) : ''}`, sIc(LM.n, 'sm'));
+const lmHead = () => LM.kind === 'sub' && LM.nid !== LM.origNid ? sheetHead('Nadomeščanje: ' + esc(LM.n.name), `namesto ${esc(LM.on.name)} · ${LM.h}. ura · ${fmtD(LM.date)}`, sIc(LM.n, 'sm')) : sheetHead(esc(LM.on.name), `${LM.h}. ura · ${trng(LM.h)} · ${fmtD(LM.date)}${LM.s.teacher ? ' · ' + esc(LM.s.teacher) : ''}`, sIc(LM.on, 'sm'));
 function lmChoose(future) {
   modal(`${lmHead()}${future ? '<div class="notice b sm" style="margin-bottom:12px">' + ic('info') + '<div>Ta ura je šele pred tabo. Vpis je mogoč že zdaj (npr. odpadla ura).</div></div>' : ''}
   <p class="b" style="margin-bottom:10px">Kako je bila ura?</p>
   <button class="opt" data-a="lmKind" data-k="notes">${tile('cam', 214, 85, 'md')}<span><b>Ura z zapiski</b><small>Fotografiraj zapiske ali vpiši snov</small></span></button>
   <button class="opt" data-a="lmKind" data-k="nonotes">${tile('u_okc', 152, 62, 'md')}<span><b>Ura brez zapiskov</b><small>Pri uri ni bilo snovi za zapisati</small></span></button>
   <button class="opt" data-a="lmKind" data-k="grade">${tile('s_star', 40, 90, 'md')}<span><b>Ocena</b><small>Test, spraševanje, pisno ocenjevanje …</small></span></button>
+  <button class="opt" data-a="lmKind" data-k="sub">${tile('u_swap', 30, 85, 'md')}<span><b>Nadomeščanje</b><small>Imeli ste drug predmet – zapiski se shranijo v njegov zvezek</small></span></button>
   <button class="opt" data-a="lmKind" data-k="cancel">${tile('u_ban', 215, 20, 'md')}<span><b>Odpadla ura</b><small>Ura ni bila izvedena – ne šteje v statistiko</small></span></button>`);
 }
 function lmSummary() {
   const l = LM.rec, ph = (D.ph || []).filter(p => p.lk === LM.k);
-  const kindL = { notes: 'Ura z zapiski', nonotes: 'Ura brez zapiskov', grade: 'Ocena', cancel: 'Odpadla ura' }[l.kind];
+  const kindL = { notes: 'Ura z zapiski', nonotes: 'Ura brez zapiskov', grade: 'Ocena', cancel: 'Odpadla ura', sub: 'Nadomeščanje' }[l.kind];
   modal(`${lmHead()}<div class="card pad" style="margin-bottom:12px"><div class="row"><b class="grow">${kindL}</b>${l.grade ? `<span class="row" style="gap:8px"><span class="mut sm">${gLabel(l.gtype)}</span>${gChip(l, true)}</span>` : ''}</div>
     ${l.text ? `<p style="margin-top:10px;white-space:pre-wrap">${esc(l.text)}</p>` : ''}${l.note ? `<p class="mut sm" style="margin-top:8px;white-space:pre-wrap">${esc(l.note)}</p>` : ''}
     ${ph.length ? `<div class="phgrid" style="margin-top:12px">${ph.map(p => `<div class="ph" data-a="viewPhoto" data-id="${p.id}" data-nid="${LM.nid}"><img data-pid="${p.id}" alt="Zapiski"></div>`).join('')}</div>` : ''}</div>
     <div class="row" style="justify-content:space-between"><button class="btn btn-d" data-a="lmDelete">${ic('trash', 'ic-s')} Izbriši vnos</button><button class="btn btn-p" data-a="lmEdit">${ic('edit', 'ic-s')} Uredi</button></div>`);
   hydrate($('modal'));
 }
+function lmSubPick() {
+  const l = (D.nb || []).filter(n => n.id !== LM.origNid);
+  if (!l.length) return toast('Najprej ustvari zvezek za predmet nadomeščanja (Nastavitve → Zvezki).', true);
+  modal(`${sheetHead('Nadomeščanje', `${LM.h}. ura · ${fmtD(LM.date)} · namesto ${esc(LM.on.name)}`, sIc(LM.on, 'sm'))}<p class="b" style="margin-bottom:10px">Kateri predmet ste imeli?</p>
+  <div class="card list" style="max-height:52vh;overflow-y:auto">${l.map(n => `<button class="it" style="width:100%;text-align:left" data-a="lmSubNb" data-id="${n.id}">${sIc(n, 'sm')}<div class="grow"><b>${esc(n.name)}</b><div class="mut xs">${esc(n.teachers.join(', '))}</div></div>${LM.nid === n.id ? ic('check', 'ic-s') : ic('r', 'ic-s')}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn btn-s" data-a="lmBack">Nazaj</button></div>`);
+}
 async function lmKind(k) {
+  if (k === 'sub') { LM.kind = 'sub'; return lmSubPick(); }
+  if (LM.kind === 'sub' || LM.nid !== LM.origNid) { LM.nid = LM.origNid; LM.n = LM.on; }
   LM.kind = k;
   if (k === 'nonotes' || k === 'cancel') return lmSave();
   if (k === 'grade') return lmGradeForm();
@@ -437,7 +473,7 @@ function lmGradeForm() {
 }
 function lmNotesForm() {
   const ph = (D.ph || []).filter(p => p.lk === LM.k);
-  modal(`${lmHead()}<h4 class="b">Zapiski</h4>
+  modal(`${lmHead()}<h4 class="b">Zapiski${LM.kind === 'sub' ? ' <span class="mut sm" style="font-weight:500">(neobvezno)</span>' : ''}</h4>
   <div class="camrow"><label>${ic('cam', 'ic-l')}Fotografiraj<input type="file" accept="image/*" capture="environment" class="hide" data-c="lmFiles"></label><label>${ic('img', 'ic-l')}Iz galerije<input type="file" accept="image/*" multiple class="hide" data-c="lmFiles"></label></div>
   <div class="phgrid" id="lm_ph">${ph.map(p => `<div class="ph"><img data-pid="${p.id}" alt="Zapiski"><button class="del" data-a="lmDelPhoto" data-id="${p.id}" aria-label="Odstrani">${ic('x', 'ic-s')}</button></div>`).join('')}</div>
   <div class="field" style="margin-top:12px"><label class="lbl" for="lm_text">Snov (neobvezno, če imaš fotografije)</label><textarea id="lm_text" class="inp" rows="3" maxlength="5000" placeholder="Povzetek snovi …">${esc(LM.rec?.text || '')}</textarea></div>
@@ -461,21 +497,22 @@ async function uploadFiles(files, nid, lk, date, onDone) {
 }
 async function lmSave() {
   const k = LM.kind, body = { k: LM.k, nid: LM.nid, kind: k };
-  if (k === 'notes') {
+  if (k === 'sub') body.subOf = LM.origNid;
+  if (k === 'notes' || k === 'sub') {
     body.text = $('lm_text').value.trim();
     const ph = (D.ph || []).filter(p => p.lk === LM.k).length;
-    if (!body.text && !ph) return toast('Dodaj fotografijo ali vpiši snov.', true);
+    if (k === 'notes' && !body.text && !ph) return toast('Dodaj fotografijo ali vpiši snov.', true);
     if ($('lm_ag').checked) { body.grade = ($('lm_g').value || '').trim(); body.gtype = $('lm_gt').value; if (!body.grade) return toast('Izberi oceno ali izklopi »Dodaj oceno«.', true); }
   }
   if (k === 'grade') { body.grade = ($('lm_g').value || '').trim(); body.gtype = $('lm_gt').value; body.note = $('lm_note').value.trim(); if (!body.grade) return toast('Izberi oceno.', true); }
   if (LM.rec?.note && k !== 'grade') body.note = LM.rec.note;
   try {
     await api('/lesson/save', body);
-    const rec = { k: LM.k, nid: LM.nid, kind: k, text: body.text || '', grade: body.grade || '', gtype: body.gtype || '', note: body.note || '', upd: Date.now() };
+    const rec = { k: LM.k, nid: LM.nid, kind: k, text: body.text || '', grade: body.grade || '', gtype: body.gtype || '', note: body.note || '', upd: Date.now(), sub_of: k === 'sub' ? LM.origNid : null };
     D.lsMap[LM.k] = rec; D.ls = (D.ls || []).filter(x => x.k !== LM.k).concat(rec);
     closeModal(); render();
     const dd = dayDone(today());
-    toast(k === 'cancel' ? 'Ura označena kot odpadla.' : dd.total && dd.done === dd.total && LM.date === today() ? `Dan je popoln! Niz: ${streak()} dni` : 'Ura shranjena ✓');
+    toast(k === 'cancel' ? 'Ura označena kot odpadla.' : k === 'sub' ? `Nadomeščanje shranjeno v zvezek ${LM.n.name} ✓` : dd.total && dd.done === dd.total && LM.date === today() ? `Dan je popoln! Niz: ${streak()} dni` : 'Ura shranjena ✓');
   } catch (e) { if (e.message !== '__gate') toast(e.message, true); }
 }
 
@@ -646,7 +683,7 @@ async function makePdf() {
 
 // ============================================================ UČI SE (AI)
 function aiGate() {
-  if (!U.ai.on) return `<div class="card empty">${tile('spark', 268, 70, 'lg')}<br><b>AI pomočnik za tvoj račun še ni omogočen.</b><p class="sm" style="margin-top:6px">Omogoči ga lahko administrator.</p></div>`;
+  if (!U.ai.on) return `<div class="card empty">${tile('spark', 268, 70, 'lg')}<br><b>Tvoj paket nima AI kreditov.</b><p class="sm" style="margin-top:6px">Kredite lahko dodeli administrator.</p></div>`;
   if (!U.ai.consent) return `<div class="card pad"><div class="aihead" style="margin-bottom:12px"><span class="ailogo">${ic('spark')}</span><div><b>Vklopi AI pomočnika</b> <span class="beta">BETA</span></div></div>
     <p class="sm">AI pomočnik iz tvojih zapiskov pripravi povzetke, kartice in teste ter odgovarja na vprašanja o snovi. Lahko se z njim pogovarjaš tudi brez zapiskov.</p>
     <div class="notice b sm" style="margin:12px 0">${ic('shield')}<div><b>Kaj se zgodi s tvojimi podatki:</b><br>• Izbrani zapiski in vprašanja se pošljejo v obdelavo storitvi <b>Cloudflare Workers AI</b> (model Mistral Small).<br>• Podatki se <b>ne uporabljajo za učenje</b> AI modelov.<br>• Spletno iskanje (Wikipedija) se uporabi <b>samo, ko ga sam vklopiš</b> – takrat se iskalna poizvedba pošlje Wikipediji.<br>• Pogovori se shranijo v tvoj račun; izbrišeš jih lahko kadarkoli.<br>• AI se lahko zmoti – vedno preveri odgovore.</div></div>
@@ -672,11 +709,11 @@ function vAi() {
     : [['summary', 'Povzemi zvezek'], ['cards', 'Naredi kartice za ponavljanje'], ['test', 'Preizkusi moje znanje'], ['chat', 'Kaj je najpomembnejše za test?']];
   const ph_ = A.mode === 'music' ? 'Vprašaj o glasbi ali pošlji fotografijo not …' : A.mode === 'chat' ? (gen ? 'Vprašaj karkoli …' : `Vprašaj o snovi iz zvezka ${n.name} …`) : gen ? 'Vpiši temo …' : 'Tema (neobvezno) …';
   const composer = `<form class="composer" data-f="aiAsk">
-      ${A.mode === 'music' && A.img ? `<div class="imgchip"><img src="${A.img}" alt="Notni zapis"><span class="grow xs">Fotografija notnega zapisa</span><button type="button" data-a="musicImgDel" aria-label="Odstrani">${ic('x', 'ic-s')}</button></div>` : ''}
+      ${(A.mode === 'music' || A.mode === 'chat') && A.img ? `<div class="imgchip"><img src="${A.img}" alt="Fotografija"><span class="grow xs">${A.mode === 'music' ? 'Fotografija notnega zapisa' : 'Fotografija za AI'}</span><button type="button" data-a="musicImgDel" aria-label="Odstrani">${ic('x', 'ic-s')}</button></div>` : ''}
       <textarea id="ai_q" rows="1" placeholder="${esc(ph_)}" maxlength="2000" ${A.busy ? 'disabled' : ''}></textarea>
       <div class="crow">
         <label class="srcpill" title="Vir">${n.ro || !gen ? sIc(n, 'xs') : ic('u_chat', 'ic-s')}<select data-c="aiNb" aria-label="Vir"><option value="general" ${gen ? 'selected' : ''}>Splošni pogovor (brez zapiskov)</option><optgroup label="Moji zvezki">${(D.nb || []).map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)}</option>`).join('')}</optgroup>${(D.co || []).length ? `<optgroup label="Deljeni z mano">${D.co.map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)} (${esc(x.author)})</option>`).join('')}</optgroup>` : ''}</select>${ic('chev', 'ic-s')}</label>
-        ${A.mode === 'music' ? `<label class="tog" title="Fotografija notnega zapisa" aria-label="Fotografija notnega zapisa">${ic('cam', 'ic-s')}<input type="file" accept="image/*" data-c="musicImg" hidden></label>` : ''}
+        ${A.mode === 'music' || A.mode === 'chat' ? `<label class="tog" title="Fotografiraj nalogo ali snov" aria-label="Fotografija">${ic('cam', 'ic-s')}<input type="file" accept="image/*" data-c="musicImg" hidden></label>` : ''}
         ${A.mode === 'chat' ? `<button type="button" class="tog ${A.web ? 'on' : ''}" data-a="webToggle" title="Išči na spletu (Wikipedija)">${ic('globe', 'ic-s')}<span>Splet</span></button>` : ''}
         <span class="grow"></span>
         ${free ? `<button class="send" type="submit" ${A.busy ? 'disabled' : ''} aria-label="Pošlji">${ic('up')}</button>` : `<button class="btn btn-k btn-sm" type="button" data-a="aiRun" ${A.busy ? 'disabled' : ''}>${ic('spark', 'ic-s')} Pripravi ${{ summary: 'povzetek', cards: 'kartice', test: 'test' }[A.mode]}</button>`}
@@ -690,7 +727,7 @@ function vAi() {
     <div class="sugg">${sugg.map(([m, q]) => `<button data-a="aiSuggest" data-m="${m}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`
   : `<div class="thread">${A.msgs.map(aiMsg).join('')}${A.busy ? `<div class="amsg"><div class="amark spin">${ic('spark')}</div><div class="thinking">Razmišljam …</div></div>` : ''}<div id="chatEnd"></div></div>
     <div class="dock">${seg}${ocrN}${composer}</div>`}
-  <p class="aifoot">AI se lahko zmoti – preveri pomembne podatke. ${gen ? '' : 'Odgovori temeljijo na tvojih zapiskih. '}Porabljeno ${used}/${lim} ta mesec.</p>
+  <p class="aifoot">AI se lahko zmoti – preveri pomembne podatke. ${gen ? '' : 'Odgovori temeljijo na tvojih zapiskih. '}AI krediti: ${used}/${U.ai.limit == null ? '∞' : U.ai.limit} ta mesec.${U.role === 'user' && PL().id !== 'ultra' ? ' Do 10 fotografij na pogovor in 30 na dan.' : ''}</p>
   </div>`;
 }
 const AIL = '';
@@ -952,8 +989,8 @@ const QZ = {};
 function testHtml(a, idx) { const st = QZ[idx] || (QZ[idx] = {}); const n = Object.keys(st).length, ok = Object.entries(st).filter(([q, v]) => a[q] && v === a[q].c).length; return a.map((q, qi) => `<div class="qz"><b>${qi + 1}. ${esc(q.q)}</b>${(q.o || []).map((o, oi) => `<button data-a="qzPick" data-i="${idx}" data-q="${qi}" data-o="${oi}" class="${st[qi] != null ? (oi === q.c ? 'ok' : st[qi] === oi ? 'no' : '') : ''}" ${st[qi] != null ? 'disabled' : ''}>${'ABCD'[oi]}) ${esc(o)}</button>`).join('')}${st[qi] != null && q.e ? `<div class="ex">${esc(q.e)}</div>` : ''}</div>`).join('') + (n === a.length ? `<div class="notice g"><b>Rezultat: ${ok}/${a.length} (${Math.round(ok / a.length * 100)} %)</b></div>` : ''); }
 async function aiAsk(mode, message, opt = {}) {
   const A = S.ai; if (A.busy) return null;
-  const web = mode === 'chat' && !!A.web, image = mode === 'music' ? A.img || null : null;
-  A.busy = true; A.msgs.push({ role: 'user', content: (image ? '📷 ' : '') + (message && (mode === 'chat' || mode === 'music') ? message : mode === 'music' ? '[fotografija notnega zapisa]' : ({ summary: 'Pripravi povzetek', cards: 'Pripravi kartice', test: 'Pripravi test' }[mode] + (message ? ': ' + message : ''))) + (web ? ' 🌐' : '') }); if (!opt.quiet) render();
+  const web = mode === 'chat' && !!A.web, image = mode === 'music' || mode === 'chat' ? A.img || null : null;
+  A.busy = true; A.msgs.push({ role: 'user', content: (image ? '📷 ' : '') + (message && (mode === 'chat' || mode === 'music') ? message : mode === 'music' ? '[fotografija notnega zapisa]' : mode === 'chat' ? '[fotografija]' : ({ summary: 'Pripravi povzetek', cards: 'Pripravi kartice', test: 'Pripravi test' }[mode] + (message ? ': ' + message : ''))) + (web ? ' 🌐' : '') }); if (!opt.quiet) render();
   let reply = null;
   try {
     const r = await api('/ai/ask', { nid: A.nid, mode, message, chatId: A.chat, web, image: image || undefined }); A.img = null;
@@ -992,7 +1029,7 @@ function renderFrozen() {
     <p class="mut sm" style="margin-top:8px;text-align:center">Aplikacije nekaj šolskih dni nisi uporabljal, zato je račun zamrznjen. <b>Tvoji podatki so shranjeni.</b></p>
     ${U.restoreAt ? `<div class="notice g sm" style="margin-top:16px">${ic('check')}<div><b>Prošnja je oddana</b> (${fmtT(U.restoreAt)}).<br>Administrator jo bo pregledal. Ko bo račun obnovljen, boš dobil e-pošto.</div></div>
       <button class="btn btn-s btn-w" style="margin-top:14px" data-a="frozenCheck">${ic('rot', 'ic-s')} Preveri stanje</button>`
-    : `<div class="notice o sm" style="margin-top:16px">${ic('timer')}<div>Prošnjo za obnovitev oddaj do <b>${dl}</b> (še ${hh} ur). Sicer se račun izbriše.</div></div>
+    : `<div class="notice o sm" style="margin-top:16px">${ic('timer')}<div>Prošnjo za obnovitev oddaj do <b>${dl}</b> (še ${hh} ur). Če je ne oddaš v <b>6 urah</b> in na mesto čakajo drugi, se uvrstiš v čakalno vrsto. Brez prošnje se račun izbriše.</div></div>
       <div class="field" style="margin-top:14px"><label class="lbl" for="rs_r">Zakaj aplikacije nisi uporabljal?</label><textarea id="rs_r" class="inp" maxlength="1000" placeholder="npr. Bil sem bolan / imel sem počitnice in nisem izklopil urnika …"></textarea></div>
       <button class="btn btn-p btn-w" data-a="restoreReq">Pošlji prošnjo za obnovitev</button>`}
     <div class="row" style="justify-content:center;gap:8px;margin-top:16px"><button class="btn btn-s btn-sm" data-a="exportData">${ic('dl', 'ic-s')} Prenesi moje podatke</button><button class="btn btn-s btn-sm" data-a="logout">Odjava</button></div></div>
@@ -1186,6 +1223,112 @@ function editPhoto(file) {
   });
 }
 
+// ============================================================ PAKETI (2.4)
+const PL = () => U?.plan || { id: 'ultra', name: 'Ultra', credits: null, nb: null, tt: true, nbs: true };
+const hasTT = () => U?.role !== 'user' || !!PL().tt;
+const hasNB = () => U?.role !== 'user' || !!PL().nbs;
+const PLAN_DESC = {
+  mini_ucitelj: 'Samo AI pomočnik · 30 kreditov/mesec', mini_sola: 'Cela aplikacija · 30 kreditov · do 10 zvezkov', mini_zvezki: 'Zvezki in ocene brez urnika · 30 kreditov · do 10 zvezkov',
+  maxi_ucitelj: 'Samo AI pomočnik · 60 kreditov/mesec', maxi_sola: 'Cela aplikacija · 60 kreditov · do 15 zvezkov', maxi_zvezki: 'Zvezki in ocene brez urnika · 60 kreditov · do 15 zvezkov', ultra: 'Vse funkcije brez omejitev'
+};
+const PLAN_ORDER = ['mini_ucitelj', 'mini_sola', 'mini_zvezki', 'maxi_ucitelj', 'maxi_sola', 'maxi_zvezki', 'ultra'];
+const PLAN_COL = { mini_ucitelj: 'var(--sky50);color:#2563eb', maxi_ucitelj: 'var(--sky50);color:#2563eb', mini_sola: 'var(--g50);color:var(--g700)', maxi_sola: 'var(--g50);color:var(--g700)', mini_zvezki: '#fef3c7;color:#b45309', maxi_zvezki: '#fef3c7;color:#b45309', ultra: 'linear-gradient(90deg,#7c3aed,#db2777);color:#fff' };
+const planPill = (id, name) => `<span class="pill" style="background:${PLAN_COL[id] || 'var(--fill)'}">${esc(name || id)}</span>`;
+function planCard() {
+  if (U.role !== 'user') return '';
+  const p = PL(), used = D.aiUsed || 0, nbN = (D.nb || []).length, y = (ok, t) => `<div class="${ok ? 'y' : 'n'}">${ic(ok ? 'check' : 'x', 'ic-s')}<span>${t}</span></div>`;
+  return `<div class="card pad plancard" style="margin-bottom:14px"><div class="row"><div class="grow"><div class="mut xs">Tvoj paket</div><div class="h2" style="margin:2px 0 0">${esc(p.name)}</div></div>${planPill(p.id, p.name)}</div>
+    <div class="pcmeter"><div class="row xs"><b class="grow">AI krediti ta mesec</b><span>${used} / ${p.credits == null ? '∞' : p.credits}</span></div><div class="bar"><i style="width:${p.credits ? Math.min(100, used / p.credits * 100) : p.credits === 0 ? 100 : 4}%"></i></div></div>
+    ${p.nbs ? `<div class="pcmeter"><div class="row xs"><b class="grow">Zvezki</b><span>${nbN} / ${p.nb == null ? '∞' : p.nb}</span></div><div class="bar"><i style="width:${p.nb ? Math.min(100, nbN / p.nb * 100) : 4}%"></i></div></div>` : ''}
+    <div class="diag" style="margin-top:10px">${y(true, 'AI pomočnik s fotografijami')}${y(p.nbs, 'Zvezki in ocene')}${y(p.tt, 'Urnik in opomniki ob koncu ur')}</div>
+    ${p.purgeAt ? `<div class="notice o sm" style="margin-top:12px">${ic('alert')}<div>Zvezki iz prejšnjega paketa so shranjeni do <b>${fmtT(p.purgeAt)}</b>. Če se paket ne spremeni nazaj, se nato izbrišejo. <button class="linkbtn" data-a="exportData">Prenesi podatke</button></div></div>` : ''}
+    <p class="hint">Paket in kredite ureja administrator.</p></div>`;
+}
+function offCard(withToggle) {
+  const off = (D.off || []).slice().sort();
+  return `${withToggle ? `<div class="card pad" style="margin-bottom:14px"><label class="row" style="justify-content:space-between;gap:12px"><div><b>Premor (počitnice)</b><div class="mut xs">Ko je vklopljen, se dnevi ne štejejo v neaktivnost. Brez premora se štejejo delovni dnevi, razen prostih dni spodaj.</div></div><span class="sw"><input type="checkbox" data-c="setOpt" data-k="ttOff" ${U.ttOff ? 'checked' : ''}><span></span></span></label></div>` : ''}
+  <b>Prosti dnevi</b><p class="mut sm" style="margin-bottom:8px">Počitnice, ekskurzije … ${withToggle ? 'Ti dnevi se ne štejejo v neaktivnost.' : 'Takrat aplikacija ne zahteva vpisa ur.'}</p>
+  <div class="card pad" style="margin-bottom:14px"><div class="row-w" style="align-items:flex-end"><div><label class="lbl" for="of1">Od</label><input id="of1" type="date" class="inp"></div><div><label class="lbl" for="of2">Do</label><input id="of2" type="date" class="inp"></div><button class="btn btn-p" data-a="offAdd">Dodaj</button></div>
+  <div class="row-w" style="margin-top:12px">${off.map(d => `<span class="tag">${fmtS(d)}<button data-a="offDel" data-d="${d}" aria-label="Odstrani">${ic('x', 'ic-s')}</button></span>`).join('') || '<span class="mut sm">Ni prostih dni.</span>'}</div></div>`;
+}
+// domov za pakete brez urnika (Zvezki)
+function homeNoTT() {
+  const t = today(), wk = addD(t, -6), phW = (D.ph || []).filter(p => p.date >= wk).length;
+  const items = (D.items || []).filter(i => !i.done && i.due >= t).sort((a, b) => a.due.localeCompare(b.due));
+  const nx = items[0], nd = nx ? Math.round((pd(nx.due) - pd(t)) / 864e5) : 0;
+  const last = {}; (D.ph || []).forEach(p => { last[p.nid] = Math.max(last[p.nid] || 0, p.t || 0); });
+  const nbs = (D.nb || []).slice().sort((a, b) => (last[b.id] || 0) - (last[a.id] || 0)).slice(0, 5);
+  return { phW, nx, nd, nbs, items };
+}
+// ============================================================ POVABILO (2.4)
+let INV = null;
+async function renderInvite(tok) {
+  $('app').innerHTML = authShell('<div class="mut sm" style="text-align:center;padding:20px">Nalagam povabilo …</div>');
+  try { const r = await api('/invite/info?t=' + encodeURIComponent(tok)); INV = { tok, ...r }; }
+  catch (e) { $('app').innerHTML = authShell(`<div class="notice o">${ic('alert')}<div>${esc(e.message)}</div></div><button class="btn btn-s btn-w" style="margin-top:14px" data-a="invDone">Na prijavo</button>`); return; }
+  $('app').innerHTML = authShell(`<form data-f="invite"><h2 class="h2" style="margin-top:0">Pozdravljen/-a, ${esc(INV.name.split(' ')[0])}!</h2>
+    <p class="mut sm" style="margin-bottom:12px">Povabljen si v zaprto skupino DigitNotes (paket <b>${esc(INV.plan)}</b>). Izberi si uporabniško ime in geslo.</p>
+    <div class="invcd"><span class="mut xs">Povabilo velja še</span><b id="inv_cd">–</b></div><div id="inv_err"></div>
+    <div class="field"><label class="lbl">E-pošta</label><input class="inp" value="${esc(INV.email)}" disabled></div>
+    <div class="field"><label class="lbl" for="iv_u">Uporabniško ime</label><input id="iv_u" class="inp" autocapitalize="none" autocomplete="username" pattern="[A-Za-z0-9._-]{3,30}" required autofocus><p class="hint">3–30 znakov: črke, številke, pika, podčrtaj ali vezaj.</p></div>
+    <div class="field"><label class="lbl" for="iv_p">Geslo</label><input id="iv_p" type="password" class="inp" minlength="8" autocomplete="new-password" required></div>
+    <div class="field"><label class="lbl" for="iv_r">Ponovi geslo</label><input id="iv_r" type="password" class="inp" minlength="8" autocomplete="new-password" required></div>
+    <button class="btn btn-p btn-w" type="submit">Aktiviraj račun</button></form>`);
+  const tickInv = () => { const el = $('inv_cd'); if (!el) return clearInterval(INV.iv); const l = Math.max(0, INV.exp - Date.now()), h = Math.floor(l / 3600000), m = Math.floor(l % 3600000 / 60000), s = Math.floor(l % 60000 / 1000); el.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
+  tickInv(); INV.iv = setInterval(tickInv, 1000);
+}
+// ============================================================ SKRBNIK: STATISTIKA (2.4)
+function bars(series, key, color, fmt = v => v) {
+  const W = 330, H = 120, n = series.length, max = Math.max(1, ...series.map(x => x[key] || 0)), bw = W / n;
+  return `<svg viewBox="0 0 ${W} ${H + 18}" class="achart" role="img">${series.map((x, i) => { const v = x[key] || 0, h = Math.max(v ? 2 : 0, v / max * H); return `<rect x="${(i * bw + bw * .15).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${color}"><title>${x.day.slice(8)}.${x.day.slice(5, 7)}.: ${fmt(v)}</title></rect>`; }).join('')}
+    <line x1="0" y1="${H + .5}" x2="${W}" y2="${H + .5}" stroke="var(--line)"/><text x="0" y="${H + 14}" class="axl">${series[0]?.day.slice(8)}.${series[0]?.day.slice(5, 7)}.</text><text x="${W}" y="${H + 14}" text-anchor="end" class="axl">danes</text><text x="${W}" y="10" text-anchor="end" class="axl">${fmt(max)}</text></svg>`;
+}
+function vAdminStat() {
+  const S2 = A.usage; if (!S2) return `<div class="h1" style="margin:6px 0 14px">Statistika</div><div class="card empty">Nalagam …</div>`;
+  const days = []; for (let i = S2.days - 1; i >= 0; i--) days.push(addD(S2.today, -i));
+  const byDay = Object.fromEntries(S2.daily.map(x => [x.day, x])), ser = days.map(d => ({ day: d, ...(byDay[d] || {}) }));
+  const us = A.users.filter(u => u.role === 'user'), per = Object.fromEntries(S2.per.map(x => [x.uid, x]));
+  const act = S2.daily.filter(x => x.day > addD(S2.today, -7)), avgAu = act.length ? (act.reduce((a, x) => a + x.au, 0) / 7) : 0;
+  const totMin = S2.per.reduce((a, x) => a + (x.mins || 0), 0), actDays = S2.per.reduce((a, x) => a + x.days, 0);
+  const todayAu = byDay[S2.today]?.au || 0, t = S2.tot || {};
+  const hm = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+  const tile2 = (lbl, val, sub, c) => `<div class="card pad stile"${c ? ` style="--c:${c}"` : ''}><div class="mut xs">${lbl}</div><div class="sv">${val}</div>${sub ? `<div class="mut xs">${sub}</div>` : ''}</div>`;
+  const plans = PLAN_ORDER.map(id => [id, (S2.plans.find(p => p.plan === id) || {}).n || 0]).filter(x => x[1]), pmax = Math.max(1, ...plans.map(x => x[1]));
+  const rows = us.filter(u => u.status !== 'queued').map(u => ({ u, p: per[u.id] || { days: 0, mins: 0, ai: 0, ph: 0, ls: 0, opens: 0 } })).sort((a, b) => (b.p.mins || 0) - (a.p.mins || 0));
+  return `<div class="row" style="margin:6px 0 4px"><div class="h1 grow">Statistika</div><div class="seg">${[7, 30, 90].map(n => `<button class="${S2.days === n ? 'on' : ''}" data-a="usageDays" data-n="${n}">${n} dni</button>`).join('')}</div></div>
+  <p class="mut xs" style="margin-bottom:12px">Podatki o uporabi brez vsebine (zapiskov, fotografij, ocen in pogovorov administrator ne vidi). Hranijo se ${180} dni.</p>
+  <div class="stiles">${tile2('Mesta', `${S2.seats.used}/${S2.seats.limit}`, S2.seats.queue ? `${S2.seats.queue} v čakalni vrsti` : 'čakalna vrsta je prazna')}${tile2('Aktivni danes', todayAu, `povprečno ${avgAu.toFixed(1).replace('.', ',')} na dan (7 dni)`)}
+    ${tile2('Čas na uporabnika', actDays ? hm(Math.round(totMin / actDays)) : '–', 'na dan, ko uporablja aplikacijo')}${tile2('AI krediti', S2.aiMonth, 'porabljeno ta mesec')}
+    ${tile2('Zvezki', t.nbs ?? '–', `${t.phs ?? 0} fotografij · ${mb(t.bytes || 0)}`)}${tile2('Vpisane ure', t.lessons ?? '–', `${t.subs || 0} nadomeščanj · ${t.grades || 0} ocen`)}${tile2('AI pogovori', t.chats ?? '–', `${t.msgs || 0} vprašanj`)}${tile2('Roki', t.items ?? '–', 'testi in naloge')}</div>
+  <h2 class="h2">${ic('users')} Aktivni uporabniki na dan</h2><div class="card pad">${bars(ser, 'au', '#10b981')}</div>
+  <h2 class="h2">${ic('clock')} Skupni čas v aplikaciji</h2><div class="card pad">${bars(ser, 'mins', '#3b82f6', hm)}</div>
+  <h2 class="h2">${ic('spark')} Porabljeni AI krediti</h2><div class="card pad">${bars(ser, 'ai', '#8b5cf6')}${S2.aiByMonth.length ? `<div class="row-w" style="margin-top:10px">${S2.aiByMonth.map(x => `<span class="pill">${x.ym.slice(5)}/${x.ym.slice(2, 4)}: <b>${x.n}</b></span>`).join('')}</div>` : ''}</div>
+  <h2 class="h2">${ic('cam')} Fotografije in vpisane ure</h2><div class="card pad">${bars(ser, 'ph', '#f59e0b')}<div class="mut xs" style="margin:8px 0 4px">Vpisane ure</div>${bars(ser, 'ls', '#14b8a6')}</div>
+  <h2 class="h2">${ic('star')} Paketi</h2><div class="card pad">${plans.map(([id, n]) => `<div class="row" style="margin-bottom:8px"><span style="width:110px" class="sm b">${esc(A.plans?.[id]?.name || id)}</span><div class="bar grow"><i style="width:${n / pmax * 100}%"></i></div><b class="sm" style="width:30px;text-align:right">${n}</b></div>`).join('') || '<span class="mut sm">Ni uporabnikov.</span>'}</div>
+  <h2 class="h2">${ic('user')} Uporaba po uporabnikih (${S2.days} dni)</h2>
+  <div class="card ustab"><table><thead><tr><th>Uporabnik</th><th>Dni</th><th>Čas</th><th>AI</th><th>Foto</th><th>Ure</th><th>Zadnjič</th></tr></thead><tbody>${rows.map(({ u, p }) => `<tr><td><b>${esc(u.name)}</b><div>${planPill(u.plan, A.plans?.[u.plan]?.name)}</div></td><td>${p.days}</td><td>${hm(p.mins || 0)}</td><td>${u.ai_used || 0}${u.cr_limit == null ? '' : '/' + u.cr_limit}</td><td>${p.ph || 0}</td><td>${p.ls || 0}</td><td class="xs">${since(u.last_active)}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Ni podatkov.</td></tr>'}</tbody></table></div>
+  ${S2.signups.length ? `<h2 class="h2">${ic('plus')} Novi uporabniki po mesecih</h2><div class="card pad row-w">${S2.signups.map(x => `<span class="pill">${x.m.slice(5)}/${x.m.slice(2, 4)}: <b>${x.n}</b></span>`).join('')}</div>` : ''}`;
+}
+// ============================================================ SKRBNIK: UPORABNIKI (2.4)
+function userRow(u) {
+  const H = 3600000;
+  const st = u.status === 'invited' ? `<span class="pill o">povabljen · še ${Math.max(0, Math.ceil((u.invite_exp - Date.now()) / H))} h</span>` : statusPill(u);
+  const acts = [];
+  if (u.status === 'queued') acts.push(`<button class="btn btn-p btn-sm" data-a="uState" data-do="invite" data-id="${u.id}">Povabi zdaj</button>`, `<button class="btn btn-s btn-sm" data-a="uState" data-do="top" data-id="${u.id}" title="Na začetek vrste">${ic('up', 'ic-s')}</button>`);
+  if (u.status === 'invited') acts.push(`<button class="btn btn-s btn-sm" data-a="uState" data-do="invite" data-id="${u.id}">Pošlji znova</button>`);
+  if (['active', 'onboard', 'parent'].includes(u.status)) acts.push(`<button class="btn btn-s btn-i" data-a="uMenu" data-id="${u.id}" title="Več">${ic('menu', 'ic-s')}</button>`);
+  return `<div class="it" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>${esc(u.name)}</b> ${u.username ? `<span class="mut sm">@${esc(u.username)}</span>` : ''}<div class="mut xs">${esc(u.email)}</div>
+    <div class="row-w" style="gap:5px;margin-top:5px">${planPill(u.plan, A.plans?.[u.plan]?.name)}${st}${u.minor ? '<span class="pill">&lt;15</span>' : ''}${u.status !== 'queued' && u.status !== 'invited' ? `<span class="pill">${ic('spark', 'ic-s')} ${u.ai_used || 0}/${u.cr_limit == null ? '∞' : u.cr_limit}</span>${u.nb_limit !== 0 ? `<span class="pill">${u.nbs}${u.nb_limit == null ? '' : '/' + u.nb_limit} zv. · ${mb(u.bytes)}</span>` : ''}<span class="pill">aktiven ${since(u.last_active)}</span>` : ''}${u.nb_purge_at ? `<span class="pill r">zvezki do ${fmtS(new Date(u.nb_purge_at).toISOString().slice(0, 10))}</span>` : ''}</div></div>
+    <div class="row" style="gap:6px">${acts.join('')}${u.status !== 'queued' && u.status !== 'invited' ? `<button class="btn btn-s btn-i" data-a="msgForm" data-id="${u.id}" title="Sporočilo">${ic('send', 'ic-s')}</button>` : ''}<button class="btn btn-s btn-i" data-a="userForm" data-id="${u.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${u.id}" title="Izbriši">${ic('trash', 'ic-s')}</button></div></div>`;
+}
+function uMenu(id) {
+  const u = A.users.find(x => x.id === id); if (!u) return;
+  modal(`${sheetHead(esc(u.name), '@' + esc(u.username || ''))}
+    <button class="opt" data-a="uState" data-do="freeze" data-id="${id}">${tile('lock', 215, 70, 'md')}<span><b>Zamrzni račun</b><small>Kot po neaktivnosti: uporabnik odda prošnjo za obnovitev, po 6 urah gre v čakalno vrsto, če kdo čaka.</small></span></button>
+    <button class="opt" data-a="uState" data-do="queue" data-id="${id}">${tile('users', 30, 80, 'md')}<span><b>Premakni v čakalno vrsto</b><small>Sprosti mesto za naslednjega. Zvezki se hranijo 30 dni.</small></span></button>
+    <button class="opt" data-a="userLogout" data-id="${id}">${tile('out', 0, 0, 'md')}<span><b>Odjavi z vseh naprav</b><small>Uporabnik se mora znova prijaviti.</small></span></button>`);
+}
+
 // ============================================================ PRAZNIKI (29. 11. – 6. 1.)
 const festSeason = (d = new Date()) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 || (m === 11 && day >= 29) || (m === 1 && day <= 6); };
 const FEST = festSeason();
@@ -1263,7 +1406,11 @@ function festCard() {
   if (!festOn()) return '';
   const t = today(), dd = dayDone(t), nx = nextLesson();
   let big, sub, bar = '';
-  if (dd.total) {
+  if (!hasTT()) {
+    const z = hasNB() ? homeNoTT() : null;
+    big = z ? `${z.phW} ${z.phW === 1 ? 'fotografija' : z.phW === 2 ? 'fotografiji' : z.phW < 5 && z.phW ? 'fotografije' : 'fotografij'} ta teden` : 'Zimski čas za učenje';
+    sub = z ? (z.nx ? `Naslednji rok: ${esc(z.nx.title)} · ${z.nd === 0 ? 'danes' : z.nd === 1 ? 'jutri' : fmtS(z.nx.due)}` : 'Ni prihajajočih rokov.') : 'Vprašaj AI karkoli.';
+  } else if (dd.total) {
     const left = dd.total - dd.done;
     big = left ? `Danes ${dd.done} od ${dd.total} ur` : 'Dan je popoln!';
     sub = left ? `Še ${pl(left, 'ura', 'uri', 'ure', 'ur')} do popolnega dne` : 'Vse današnje ure so vpisane.';
@@ -1378,7 +1525,7 @@ function planForm(o) {
   modal(`${sheetHead(PF.id ? 'Uredi napoved' : 'Napovej ocenjevanje', 'Dan prej in po uri te opomnim.', tile('u_quiz', 355, 78, 'sm'))}
   <div class="field"><label class="lbl" for="pf_n">Predmet</label><select id="pf_n" class="inp" data-c="pfNb">${(D.nb || []).map(n => `<option value="${n.id}" ${n.id === PF.nid ? 'selected' : ''}>${optN(n)}</option>`).join('')}</select></div>
   <div class="field"><label class="lbl">Vrsta</label><div class="gtpick">${GT.map(([v, l, c]) => `<button type="button" class="${c} ${PF.gtype === v ? 'on' : ''}" data-a="pfType" data-v="${v}"><i></i>${v}</button>`).join('')}</div><p class="hint">Pri pisnem lahko po uri vpišeš pričakovano oceno. Pri ustnem in drugem vpišeš dobljeno oceno.</p></div>
-  <div class="row"><div class="field grow"><label class="lbl" for="pf_d">Datum</label><input id="pf_d" type="date" class="inp" value="${PF.date}" data-c="pfDate"></div><div class="field grow"><label class="lbl" for="pf_h">Ura</label><select id="pf_h" class="inp">${pfHours()}</select></div></div>
+  <div class="row"><div class="field grow"><label class="lbl" for="pf_d">Datum</label><input id="pf_d" type="date" class="inp" value="${PF.date}" data-c="pfDate"></div>${hasTT() ? `<div class="field grow"><label class="lbl" for="pf_h">Ura</label><select id="pf_h" class="inp">${pfHours()}</select></div>` : '<input type="hidden" id="pf_h" value="">'}</div>
   <div class="field"><label class="lbl" for="pf_t">Snov (neobvezno)</label><input id="pf_t" class="inp" maxlength="300" placeholder="npr. periodni sistem, ulomki …" value="${esc(PF.note)}"></div>
   <div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="pfSave">${PF.id ? 'Shrani' : 'Napovej'}</button></div>`);
 }
@@ -1439,6 +1586,8 @@ function renderInbox() {
 }
 let POLL = null;
 function startPolling() { stopPolling(); POLL = setInterval(pollInbox, 60000); }
+// čas uporabe za statistiko (samo, ko je aplikacija odprta in vidna; brez vsebine)
+setInterval(() => { if (TOK && U?.role === 'user' && document.visibilityState === 'visible' && API) fetch(API + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOK }, body: '{}' }).catch(() => { }); }, 60000);
 function stopPolling() { if (POLL) clearInterval(POLL); POLL = null; }
 async function pollInbox() {
   if (document.hidden || !U || U.role === 'admin') return;
@@ -1470,14 +1619,14 @@ function notifCard() {
 
 // ============================================================ NASTAVITVE
 function vSet() {
-  const tabs = U.role === 'admin' ? [['ac', 'Račun', 'user']] : [['nb', 'Zvezki', 'book'], ['tt', 'Urnik', 'cal'], ['ac', 'Račun', 'user'], ['pr', 'Zasebnost', 'shield']];
+  const tabs = U.role === 'admin' ? [['ac', 'Račun', 'user']] : [['nb', 'Zvezki', 'book'], ['tt', 'Urnik', 'cal'], ['ac', 'Račun', 'user'], ['pr', 'Zasebnost', 'shield']].filter(([k]) => (k !== 'nb' || hasNB()) && (k !== 'tt' || hasTT()));
   if (!tabs.find(t => t[0] === S.tab)) S.tab = tabs[0][0];
   const demoN = U.role === 'demo' ? `<div class="notice b sm" style="margin:6px 0 12px">${ic('eye')}<div><b>DEMO račun.</b> Brisanja računa, izvoza, gesla in e-pošte tu ni mogoče spreminjati. Za izhod tapni »Odjava« ali »Nazaj na admin«.</div></div>` : '';
   return `<div class="h1" style="margin:6px 0 12px">Nastavitve</div>${demoN}<div class="row" style="gap:8px;overflow-x:auto;margin-bottom:16px">${tabs.map(([k, l, i]) => `<button class="btn btn-sm ${S.tab === k ? 'btn-k' : 'btn-s'}" data-a="setTab" data-t="${k}">${ic(i, 'ic-s')} ${l}</button>`).join('')}</div>` + ({ nb: setNb, tt: setTt, ac: setAc, pr: setPr }[S.tab])();
 }
 function setNb() {
   const l = D.nb || [];
-  return `<div class="row" style="margin-bottom:10px"><b class="grow">Moji zvezki ${U.maxNb != null ? `<span class="mut sm">(${l.length}/${U.maxNb})</span>` : ''}</b><button class="btn btn-p btn-sm" data-a="nbForm">${ic('plus', 'ic-s')} Dodaj</button></div>
+  return `<div class="row" style="margin-bottom:10px"><b class="grow">Moji zvezki ${PL().nb != null && U.role === 'user' ? `<span class="mut sm">(${l.length}/${PL().nb})</span>` : ''}</b><button class="btn btn-p btn-sm" data-a="nbForm">${ic('plus', 'ic-s')} Dodaj</button></div>
   ${l.length ? `<div class="card list">${l.map(n => `<div class="it">${sIc(n, 'sm')}<div class="grow"><b>${esc(n.name)}</b><div class="mut xs">${esc(n.teachers.join(', '))}</div></div><button class="btn btn-s btn-i" data-a="nbForm" data-id="${n.id}" aria-label="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delNb" data-id="${n.id}" aria-label="Izbriši">${ic('trash', 'ic-s')}</button></div>`).join('')}</div>` : '<div class="card empty">Ni zvezkov.</div>'}`;
 }
 let NF = { i: 'book', c: 6 };
@@ -1508,7 +1657,7 @@ function setTt() {
 function setAc() {
   const perm = 'Notification' in window ? Notification.permission : 'ni podprto', row = (ok, t) => `<div class="${ok ? 'y' : 'n'}">${ic(ok ? 'check' : 'x', 'ic-s')}<span>${t}</span></div>`;
   let th = 'auto'; try { th = localStorage.getItem('dn2_theme') || 'auto'; } catch { }
-  return `<div class="card pad" style="margin-bottom:14px"><b>Videz</b><div class="themes" style="margin-top:10px">${[['auto', 'Samodejno', 'linear-gradient(135deg,#f2f5f4 50%,#121c19 50%)'], ['light', 'Svetlo', '#f2f5f4'], ['dark', 'Temno', '#121c19']].map(([k, l, bg]) => `<button class="${th === k ? 'on' : ''}" data-a="theme" data-t="${k}"><span class="sw2" style="background:${bg}"></span>${l}</button>`).join('')}</div><p class="hint">»Samodejno« sledi nastavitvi telefona.</p>${festSettings()}</div>
+  return `${planCard()}${U.role === 'user' && !hasTT() ? offCard(true) : ''}<div class="card pad" style="margin-bottom:14px"><b>Videz</b><div class="themes" style="margin-top:10px">${[['auto', 'Samodejno', 'linear-gradient(135deg,#f2f5f4 50%,#121c19 50%)'], ['light', 'Svetlo', '#f2f5f4'], ['dark', 'Temno', '#121c19']].map(([k, l, bg]) => `<button class="${th === k ? 'on' : ''}" data-a="theme" data-t="${k}"><span class="sw2" style="background:${bg}"></span>${l}</button>`).join('')}</div><p class="hint">»Samodejno« sledi nastavitvi telefona.</p>${festSettings()}</div>
   <div class="card pad" style="margin-bottom:14px"><b>Profil</b>
     <div class="field" style="margin-top:10px"><label class="lbl" for="ac_n">Ime</label><input id="ac_n" class="inp" maxlength="80" value="${esc(U.name)}"></div>
     <div class="field"><label class="lbl" for="ac_u">Uporabniško ime</label><input id="ac_u" class="inp" maxlength="30" value="${esc(U.username)}" autocapitalize="none"></div>
@@ -1583,19 +1732,25 @@ function itemForm(id) {
 }
 
 // ============================================================ ADMINISTRATOR
-async function loadAdmin() { const [u, s, st, m] = await Promise.all([api('/admin/users'), api('/admin/sent'), api('/admin/stats'), api('/admin/maint')]); A.users = u.users; A.sent = s.sent; A.stats = st; A.maint = m; }
+async function loadAdmin() { const [u, s, st, m, us] = await Promise.all([api('/admin/users'), api('/admin/sent'), api('/admin/stats'), api('/admin/maint'), api('/admin/usage?days=' + (A.usage?.days || 30)).catch(() => null)]); A.users = u.users; A.seats = u.seats; A.plans = u.plans; A.sent = s.sent; A.stats = st; A.maint = m; A.usage = us; }
 const mb = b => (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
 const since = t => { if (!t) return 'nikoli'; const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? 'danes' : d === 1 ? 'včeraj' : `pred ${d} dnevi`; };
 function vAdmin() {
-  const us = A.users.filter(u => u.role === 'user');
-  return `${A.maint?.on ? `<button class="notice o" style="width:100%;text-align:left;margin:6px 0 10px" data-a="go" data-v="asys">${ic('alert')}<div class="grow"><b>Vzdrževanje je vklopljeno.</b> Uporabniki se ne morejo prijaviti. Tapni za upravljanje.</div></button>` : ''}<div class="row" style="margin:6px 0 6px"><div class="h1 grow">Uporabniki</div><button class="btn btn-p btn-sm" data-a="userForm">${ic('plus', 'ic-s')} Dodaj</button></div>
+  const us = A.users.filter(u => u.role === 'user'), se = A.seats || { used: 0, limit: 6, queue: 0 };
+  const q = us.filter(u => u.status === 'queued').sort((a, b) => a.queued_at - b.queued_at), inv = us.filter(u => u.status === 'invited');
+  const act = us.filter(u => ['active', 'onboard', 'parent'].includes(u.status));
+  return `${A.maint?.on ? `<button class="notice o" style="width:100%;text-align:left;margin:6px 0 10px" data-a="go" data-v="asys">${ic('alert')}<div class="grow"><b>Vzdrževanje je vklopljeno.</b> Uporabniki se ne morejo prijaviti. Tapni za upravljanje.</div></button>` : ''}<div class="row" style="margin:6px 0 10px"><div class="h1 grow">Uporabniki</div><button class="btn btn-p btn-sm" data-a="userForm">${ic('plus', 'ic-s')} Dodaj</button></div>
+  <div class="card pad seatcard"><div class="row"><div class="grow"><div class="mut xs">Zasedena mesta v skupini</div><div class="sv">${se.used} <span class="mut" style="font-size:18px">/ ${se.limit}</span></div></div><button class="btn btn-s btn-sm" data-a="seatsEdit">${ic('edit', 'ic-s')} Število mest</button></div>
+    <div class="seats">${Array.from({ length: Math.max(se.limit, se.used) }, (_, i) => `<i class="${i < se.used ? (i >= se.limit ? 'over' : 'on') : ''}"></i>`).join('')}</div>
+    <div class="mut xs">${se.queue ? `${se.queue} ${se.queue === 1 ? 'čaka' : se.queue === 2 ? 'čakata' : 'čaka'} v vrsti · ko se mesto sprosti, prvi v vrsti samodejno dobi povabilo (12 ur za aktivacijo)` : 'Čakalna vrsta je prazna.'}</div></div>
   ${restoreCards(us)}
-  <div class="notice b sm" style="margin:10px 0 14px">${ic('shield')}<div>Zaradi varstva podatkov administrator <b>ne vidi</b> zapiskov, fotografij, ocen in pogovorov uporabnikov – samo podatke o računu.</div></div>
-  ${us.length ? `<div class="card list">${us.map(u => `<div class="it" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>${esc(u.name)}</b> <span class="mut sm">@${esc(u.username)}</span><div class="mut xs">${esc(u.email)}</div>
-    <div class="row-w" style="gap:5px;margin-top:5px">${statusPill(u)}${u.minor ? '<span class="pill">&lt;15</span>' : ''}<span class="pill">${pl(u.nbs, 'zvezek', 'zvezka', 'zvezki', 'zvezkov')} · ${nphoto(u.phs)} · ${mb(u.bytes)}</span>${u.ai_on ? `<span class="pill g">AI ${u.ai_used || 0}/${u.ai_limit}${u.ai_consent ? '' : ' (ni privolitve)'}</span>` : ''}${u.devices ? `<span class="pill">${ic('bell', 'ic-s')} ${u.devices}</span>` : ''}<span class="pill">aktiven ${since(u.last_active)}</span></div></div>
-    <button class="btn btn-s btn-i" data-a="msgForm" data-id="${u.id}" title="Sporočilo">${ic('send', 'ic-s')}</button><button class="btn btn-s btn-i" data-a="userForm" data-id="${u.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${u.id}" title="Izbriši">${ic('trash', 'ic-s')}</button></div>`).join('')}</div>` : '<div class="card empty">Še ni uporabnikov.</div>'}`;
+  ${q.length ? `<h2 class="h2">${ic('users')} Čakalna vrsta (${q.length})</h2><div class="card list qlist">${q.map((u, i) => `<div class="qrow"><span class="qn">${i + 1}.</span>${userRow(u)}</div>`).join('')}</div>` : ''}
+  ${inv.length ? `<h2 class="h2">${ic('send')} Povabljeni (${inv.length})</h2><div class="card list">${inv.map(userRow).join('')}</div>` : ''}
+  <h2 class="h2">${ic('user')} Člani skupine (${act.length})</h2>
+  ${act.length ? `<div class="card list">${act.map(userRow).join('')}</div>` : '<div class="card empty">Še ni članov. Dodaj uporabnika – po e-pošti dobi povabilo.</div>'}
+  <div class="notice b sm" style="margin:14px 0">${ic('shield')}<div>Administrator <b>ne vidi</b> zapiskov, fotografij, ocen in pogovorov uporabnikov – samo podatke o računu in statistiko uporabe.</div></div>`;
 }
-function statusPill(u) { return u.status === 'frozen' ? `<span class="pill" style="background:var(--sky50);color:#2563eb">zamrznjen${u.restore_at ? ' · prošnja' : ''}</span>` : u.status === 'deleted' ? '<span class="pill r">izbrisan</span>' : u.status === 'active' && u.inact_warn ? '<span class="pill o">opozorjen (neaktiven)</span>' : u.status === 'active' ? '<span class="pill g">aktiven</span>' : u.status === 'parent' ? '<span class="pill o">čaka starša</span>' : '<span class="pill">še ni potrdil</span>'; }
+function statusPill(u) { return u.status === 'queued' ? `<span class="pill">v čakalni vrsti${u.has_pw ? ' · nekdanji član' : ''}</span>` : u.status === 'invited' ? '<span class="pill o">povabljen</span>' : u.status === 'frozen' ? `<span class="pill" style="background:var(--sky50);color:#2563eb">zamrznjen${u.restore_at ? ' · prošnja' : ''}</span>` : u.status === 'deleted' ? '<span class="pill r">izbrisan</span>' : u.status === 'active' && u.inact_warn ? '<span class="pill o">opozorjen (neaktiven)</span>' : u.status === 'active' ? '<span class="pill g">aktiven</span>' : u.status === 'parent' ? '<span class="pill o">čaka starša</span>' : '<span class="pill">še ni potrdil</span>'; }
 function restoreCards(us) {
   const req = us.filter(u => u.status === 'frozen'), del = us.filter(u => u.status === 'deleted'), H = 3600000;
   if (!req.length && !del.length) return '';
@@ -1605,18 +1760,21 @@ function restoreCards(us) {
   ${del.length ? `<h2 class="h2">${ic('trash')} Izbrisani računi (${del.length})</h2><div class="card list" style="margin-bottom:10px">${del.map(u => { const left = Math.max(0, Math.ceil((u.deleted_at + 10 * 864e5 - Date.now()) / 864e5)); return `<div class="it"><div class="grow"><b>${esc(u.name)}</b> <span class="mut sm">@${esc(u.username)}</span><div class="mut xs">izbrisan ${fmtT(u.deleted_at)} · trajni izbris čez ${left} ${left === 1 ? 'dan' : left === 2 ? 'dneva' : 'dni'}</div></div><button class="btn btn-s btn-sm" data-a="admRestore" data-id="${u.id}">${ic('rot', 'ic-s')} Obnovi</button></div>`; }).join('')}</div>` : ''}`;
 }
 function userForm(id) {
-  const u = id ? A.users.find(x => x.id === id) : { ai_limit: 60 };
-  modal(`${sheetHead(id ? 'Uredi uporabnika' : 'Nov uporabnik')}
+  const u = id ? A.users.find(x => x.id === id) : { plan: 'mini_sola' }, se = A.seats || {};
+  UF = { plan: u.plan || 'mini_sola' };
+  modal(`${sheetHead(id ? 'Uredi uporabnika' : 'Nov uporabnik', id ? '' : (se.used >= se.limit ? `Vsa mesta (${se.limit}) so zasedena – uporabnik bo uvrščen v čakalno vrsto.` : 'Uporabnik po e-pošti dobi povabilo in si sam izbere uporabniško ime in geslo.'))}
   <div class="field"><label class="lbl" for="uf_n">Ime in priimek</label><input id="uf_n" class="inp" value="${esc(u.name || '')}" autofocus></div>
   <div class="field"><label class="lbl" for="uf_e">E-pošta</label><input id="uf_e" type="email" class="inp" value="${esc(u.email || '')}"></div>
-  <div class="field"><label class="lbl" for="uf_u">Uporabniško ime</label><input id="uf_u" class="inp" value="${esc(u.username || '')}" autocapitalize="none"></div>
-  ${!id ? `<label class="chk" style="margin-bottom:12px"><input type="checkbox" id="uf_inv" checked><span>Pošlji vabilo po e-pošti <span class="mut xs">(uporabnik si sam nastavi geslo prek »Pozabljeno geslo«)</span></span></label>` : ''}
-  <div class="field"><label class="lbl" for="uf_p">${id ? 'Ponastavi geslo (neobvezno)' : 'Začasno geslo (neobvezno)'}</label><input id="uf_p" class="inp" autocomplete="off" placeholder="vsaj 8 znakov"><p class="hint">Uporabnik ga bo moral ob prvi prijavi zamenjati. Gesel ne pošiljaj po e-pošti.</p></div>
-  <div class="row"><div class="field grow"><label class="lbl" for="uf_m">Največ zvezkov</label><input id="uf_m" type="number" min="0" class="inp" placeholder="brez omejitve" value="${u.max_nb ?? ''}"></div><div class="field grow"><label class="lbl" for="uf_al">AI uporab / mesec</label><input id="uf_al" type="number" min="0" class="inp" value="${u.ai_limit ?? 60}"></div></div>
-  <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="uf_ai" ${u.ai_on ? 'checked' : ''}><span>Omogoči AI pomočnika <span class="mut xs">(uporabnik ga mora še sam vklopiti)</span></span></label>
-  <label class="chk" style="margin-bottom:16px"><input type="checkbox" id="uf_mu" ${u.ai_music ? 'checked' : ''}><span>Glasbeni AI <span class="beta">DEMO</span> <span class="mut xs">(notni zapisi; deluje le z vklopljenim AI)</span></span></label>
-  <div class="row" style="justify-content:space-between">${id ? `<button class="btn btn-s btn-sm" data-a="userLogout" data-id="${id}">Odjavi z vseh naprav</button>` : '<span></span>'}<button class="btn btn-p" data-a="userSave" data-id="${id || ''}">Shrani</button></div>`);
+  ${id && u.username ? `<div class="field"><label class="lbl" for="uf_u">Uporabniško ime</label><input id="uf_u" class="inp" value="${esc(u.username || '')}" autocapitalize="none"></div>` : ''}
+  <div class="field"><label class="lbl">Paket</label><div class="plangrid" id="uf_pl">${PLAN_ORDER.map(k => `<button type="button" class="${UF.plan === k ? 'on' : ''}" data-a="ufPlan" data-p="${k}"><b>${esc(A.plans?.[k]?.name || k)}</b><small>${PLAN_DESC[k]}</small></button>`).join('')}</div>
+    ${id && u.status !== 'queued' ? '<p class="hint">Če uporabnik izgubi zvezke (paket Učitelj), se hranijo še 30 dni. Če se paket v tem času spremeni nazaj, ostanejo.</p>' : ''}</div>
+  <div class="row"><div class="field grow"><label class="lbl" for="uf_c">AI krediti / mesec</label><input id="uf_c" type="number" min="0" class="inp" placeholder="po paketu" value="${u.credits ?? ''}"></div><div class="field grow"><label class="lbl" for="uf_m">Največ zvezkov</label><input id="uf_m" type="number" min="0" class="inp" placeholder="po paketu" value="${u.max_nb ?? ''}"></div></div>
+  <p class="hint" style="margin:-6px 0 12px">Prazno = kot določa paket. 1 kredit = 1 vprašanje ali naloga za AI.</p>
+  <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="uf_mu" ${u.ai_music ? 'checked' : ''}><span>Glasbeni AI <span class="beta">DEMO</span> <span class="mut xs">(notni zapisi)</span></span></label>
+  ${id && u.has_pw ? `<div class="field"><label class="lbl" for="uf_p">Ponastavi geslo (neobvezno)</label><input id="uf_p" class="inp" autocomplete="off" placeholder="vsaj 8 znakov"><p class="hint">Uporabnik ga bo moral ob prvi prijavi zamenjati.</p></div>` : ''}
+  <div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="userSave" data-id="${id || ''}">${id ? 'Shrani' : se.used >= se.limit ? 'Dodaj v čakalno vrsto' : 'Pošlji povabilo'}</button></div>`);
 }
+let UF = {};
 function vAdminMsg() {
   return `<div class="row" style="margin:6px 0 14px"><div class="h1 grow">Sporočila</div><button class="btn btn-p btn-sm" data-a="msgForm">${ic('send', 'ic-s')} Novo</button></div>
   ${A.sent.length ? `<div class="card list">${A.sent.map(m => { const to = JSON.parse(m.to_json || '[]'); return `<div class="it" style="align-items:flex-start"><div class="grow"><b>${esc(m.title)}</b>${m.email ? ' <span class="pill">✉ e-pošta</span>' : ''}<p class="sm" style="white-space:pre-wrap;margin:4px 0">${esc(m.text)}</p><div class="mut xs">${fmtT(m.t)} · ${m.all_users ? 'vsi uporabniki' : to.map(id => A.users.find(u => u.id === id)?.name || '(izbrisan)').join(', ')}</div></div><button class="btn btn-d btn-i" data-a="delSent" data-id="${m.id}" title="Umakni">${ic('trash', 'ic-s')}</button></div>`; }).join('')}</div>` : '<div class="card empty">Še ni poslanih sporočil.</div>'}`;
@@ -1739,7 +1897,7 @@ const ACT = {
   async parentResend() { try { await fetch(API + '/me/parent/resend', { method: 'POST', headers: { Authorization: 'Bearer ' + TOK, 'Content-Type': 'application/json' }, body: '{}' }).then(async r => { if (!r.ok) throw new Error((await r.json()).error); }); toast('Prošnja je ponovno poslana.'); } catch (e) { toast(e.message, true); } },
   go: d => { if (d.v === 'set' && S.view === 'set') return; go(d.v); },
   setTab: d => { S.tab = d.t; S.view = 'set'; render(); },
-  openLesson: d => openLesson(d.d, +d.h), lmKind: d => lmKind(d.k), lmSave, lmBack: () => lmChoose(), lmEdit: () => lmChoose(),
+  openLesson: d => openLesson(d.d, +d.h), lmKind: d => lmKind(d.k), lmSubNb: d => { LM.nid = d.id; LM.n = nbOf(d.id); LM.kind = 'sub'; lmNotesForm(); }, lmSave, lmBack: () => lmChoose(), lmEdit: () => lmChoose(),
   lmDelete: () => confirmBox('Izbrišem vnos te ure? Fotografije ostanejo v zvezku.', async () => { try { await api('/lesson/delete', { k: LM.k }); delete D.lsMap[LM.k]; D.ls = D.ls.filter(x => x.k !== LM.k); render(); toast('Vnos izbrisan.'); } catch (e) { toast(e.message, true); } }, 'Izbriši'),
   lmDelPhoto: d => delPhotoReq(d.id, () => lmNotesForm()),
   pickGrade: (d, el) => { LM.grade = d.g; $('lm_g').value = d.g; el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
@@ -1812,7 +1970,18 @@ const ACT = {
   async itDel(d) { await api('/item/delete', { id: d.id }); closeModal(); D.items = D.items.filter(x => x.id !== d.id); render(); },
   // admin
   userForm: d => userForm(d.id), msgForm: d => msgForm(d.id),
-  async userSave(d) { try { await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u').value.trim(), password: $('uf_p').value || undefined, invite: $('uf_inv')?.checked, maxNb: $('uf_m').value, aiOn: $('uf_ai').checked, aiMusic: $('uf_mu').checked, aiLimit: $('uf_al').value }); closeModal(); await loadAdmin(); render(); toast('Uporabnik shranjen.'); } catch (e) { toast(e.message, true); } },
+  async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
+  ufPlan: d => { UF.plan = d.p; document.querySelectorAll('#uf_pl button').forEach(b => b.classList.toggle('on', b.dataset.p === d.p)); },
+  uMenu: d => uMenu(d.id),
+  async uState(d) {
+    const u = A.users.find(x => x.id === d.id), go2 = async () => { try { await api('/admin/user/state', { id: d.id, do: d.do }); closeModal(); await loadAdmin(); render(); toast({ freeze: 'Račun je zamrznjen – uporabnik je dobil e-pošto.', queue: 'Uporabnik je v čakalni vrsti, mesto je sproščeno.', invite: 'Povabilo je poslano (velja 12 ur).', top: 'Uporabnik je na začetku vrste.' }[d.do]); } catch (e) { toast(e.message, true); } };
+    if (d.do === 'freeze' || d.do === 'queue') return confirmBox(d.do === 'freeze' ? `Zamrznem račun uporabnika <b>${esc(u.name)}</b>?` : `Premaknem <b>${esc(u.name)}</b> v čakalno vrsto? Mesto dobi naslednji v vrsti.`, go2, d.do === 'freeze' ? 'Zamrzni' : 'Premakni');
+    go2();
+  },
+  seatsEdit: () => { const se = A.seats || {}; modal(`${sheetHead('Število mest', 'Koliko uporabnikov je lahko hkrati v skupini.')}<div class="field"><label class="lbl" for="se_n">Mesta</label><input id="se_n" type="number" min="1" max="500" class="inp" value="${se.limit}"></div><p class="hint" style="margin-bottom:14px">Če mesta povečaš, prvi v čakalni vrsti takoj dobijo povabilo. Če jih zmanjšaš, nikogar ne odstranimo – nova mesta se zapolnijo, ko se sprostijo.</p><div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="seatsSave">Shrani</button></div>`); },
+  async seatsSave() { try { const r = await api('/admin/seats', { n: $('se_n').value }); closeModal(); await loadAdmin(); render(); toast(r.invited ? `Shranjeno. Povabil${r.invited === 1 ? 'o poslano 1 osebi' : 'a poslana: ' + r.invited}.` : 'Število mest je shranjeno.'); } catch (e) { toast(e.message, true); } },
+  async usageDays(d) { try { A.usage = await api('/admin/usage?days=' + d.n); render(); } catch (e) { toast(e.message, true); } },
+  invDone: () => { history.replaceState(null, '', location.pathname); renderLogin(); },
   async userLogout(d) { await api('/admin/user/logout', { id: d.id }); toast('Uporabnik je odjavljen z vseh naprav.'); },
   delUser: d => { const u = A.users.find(x => x.id === d.id); confirmBox(`Trajno izbrišem uporabnika <b>${esc(u.name)}</b> z vsemi podatki?`, async () => { try { await api('/admin/user/delete', { id: d.id }); await loadAdmin(); render(); toast('Uporabnik izbrisan.'); } catch (e) { toast(e.message, true); } }, 'Izbriši'); },
   mfMode: (d, el) => { $('mf_m').value = d.m; $('mf_l').classList.toggle('hide', d.m !== 'sel'); el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
@@ -1833,7 +2002,7 @@ const CHANGE = {
   coToggle: async (d, el) => { try { await api('/nb/coown', { id: S.nb, on: el.checked }); const n = nbOf(S.nb); n.coown = el.checked; if (!el.checked) n.co = 0; ACT.shareNb(); render(); } catch (e) { el.checked = !el.checked; toast(e.message, true); } if (!el.checked) toast('Solastništvo izklopljeno – zvezek je odstranjen pri vseh solastnikih.'); },
   shareToggle: async (d, el) => { try { const r = await api('/nb/share', { id: S.nb, on: el.checked }); const n = nbOf(S.nb); n.share = !!r.token; n.shareToken = r.token; render(); ACT.shareNb(); } catch (e) { toast(e.message, true); } },
   musicImg: async (d, el) => { const f = el.files?.[0]; if (!f) return; try { S.ai.img = await resize(f); render(); } catch { toast('Fotografije ni bilo mogoče prebrati.', true); } },
-  pfNb: () => { PF.h = ''; $('pf_h').innerHTML = pfHours(); }, pfDate: () => { PF.h = ''; $('pf_h').innerHTML = pfHours(); },
+  pfNb: () => { PF.h = ''; if (hasTT()) $('pf_h').innerHTML = pfHours(); }, pfDate: () => { PF.h = ''; if (hasTT()) $('pf_h').innerHTML = pfHours(); },
   aiNb: (d, el) => { S.ai = { nid: el.value, mode: S.ai.mode, chat: null, msgs: [], busy: false, web: S.ai.web }; render(); },
   sq: () => {},
   fNb: (d, el) => { FT.nid = el.value || null; fSave(); },
@@ -1859,7 +2028,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && CHANGE[el.dataset.c]) CHANGE[el.dataset.c](el.dataset, el, e); });
 document.addEventListener('input', e => { const el = e.target.closest('[data-c=gradeTyped]'); if (el) CHANGE.gradeTyped(el.dataset, el); if (e.target.id === 'sq') { SQ.q = e.target.value; searchRun(); } });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-f]'); if (!f) return; e.preventDefault(); if (f.dataset.f === 'openLink') { const m = /share=([A-Za-z0-9_-]{8,40})/.exec($('pl_u').value) || /^([A-Za-z0-9_-]{16,40})$/.exec($('pl_u').value.trim()); if (!m) return toast('To ni povezava do deljenega zvezka.', true); closeModal(); SHARE = m[1]; openShared(); return; }
-  if (f.dataset.f === 'aiAsk') { const q = $('ai_q').value.trim(); if (q || (S.ai.mode === 'music' && S.ai.img)) aiAsk(S.ai.mode, q); return; } FORMS[f.dataset.f]?.(); });
+  if (f.dataset.f === 'aiAsk') { const q = $('ai_q').value.trim(); if (q || ((S.ai.mode === 'music' || S.ai.mode === 'chat') && S.ai.img)) aiAsk(S.ai.mode, q); return; } FORMS[f.dataset.f]?.(); });
 document.addEventListener('scroll', () => $('ctx').classList.add('hide'), true);
 
 // ============================================================ zagon
