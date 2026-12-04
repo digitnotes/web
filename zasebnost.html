@@ -12,7 +12,7 @@
 <header class="top"><div><a class="b" href="index.html"><img src="Logo.png" alt="">DigitNotes</a><nav><a href="pogoji.html">Pogoji uporabe</a><a href="app/">Aplikacija</a></nav></div></header>
 <main>
 <h1>Politika zasebnosti</h1>
-<p class="meta">Velja od 26. 11. 2026 · različica 2026-11-26</p>
+<p class="meta">Velja od 5. 12. 2026 · različica 2026-12-05</p>
 
 <div class="box sum"><b>Na kratko</b>
 <ul>
@@ -47,6 +47,8 @@ E-pošta za vprašanja o zasebnosti: <a href="mailto:digitnotes.info@gmail.com">
 <tr><td><b>AI pomočnik:</b> zapiski, ki jih pošlješ v obdelavo, prepisi fotografij, pogovori z AI, iskalne poizvedbe za spletno iskanje</td><td>Povzetki, kartice, testi, odgovori na vprašanja o snovi, odgovori z viri iz Wikipedije</td><td>Ločena, izrecna privolitev (čl. 6(1)(a) GDPR) – neobvezno</td></tr>
 <tr><td><b>Fokus časovnik:</b> predmet, trajanje in čas zaključenega učnega kroga</td><td>Prikaz tvoje statistike učenja (danes, teden, po predmetih)</td><td>Privolitev (čl. 6(1)(a) GDPR)</td></tr>
 <tr><td><b>Redna uporaba:</b> čas zadnje uporabe, število šolskih dni brez uporabe, čas opozorila in zamrznitve, besedilo prošnje za obnovitev (razlog za neaktivnost), ki ga vidi administrator</td><td>Izvajanje pogoja redne uporabe (opozorilo, zamrznitev, obnovitev, izbris) zaradi omejenega prostora za shranjevanje</td><td>Izvajanje storitve po pogojih uporabe (čl. 6(1)(b) GDPR); hramba le, dokler je potrebno (čl. 5(1)(e))</td></tr>
+<tr><td><b>Povabilo, čakalna vrsta in paket:</b> ime in priimek, e-poštni naslov, ki ju vpiše administrator, čas povabila in rok za aktivacijo, mesto v čakalni vrsti, izbrani paket in število AI kreditov</td><td>Povabilo v zaprto skupino, pravična razdelitev omejenega števila mest in AI kreditov, obvestila o čakalni vrsti</td><td>Zakoniti interes (čl. 6(1)(f) GDPR) – pošiljanje povabila in upravljanje omejenih mest; po aktivaciji privolitev</td></tr>
+<tr><td><b>Statistika uporabe:</b> za vsak dan število odprtij aplikacije, približen čas uporabe v minutah (samo ko je aplikacija odprta in vidna), število porabljenih AI kreditov, poslanih fotografij AI, naloženih fotografij in vpisanih ur. <b>Brez vsebine</b> zapiskov, fotografij, ocen ali pogovorov.</td><td>Pregled uporabe za administratorja (koliko se aplikacija uporablja, poraba AI kreditov in prostora), načrtovanje omejitev in mest</td><td>Zakoniti interes (čl. 6(1)(f) GDPR) – delovanje brezplačne storitve z omejenimi viri</td></tr>
 <tr><td><b>Push obvestila:</b> tehnični naslov naprave za obvestila (naročnina brskalnika)</td><td>Opomniki ob koncu ure, roki, sporočila</td><td>Privolitev (dovoljenje v brskalniku/napravi)</td></tr>
 <tr><td><b>E-pošta:</b> e-poštni naslov</td><td>Enkratne kode (geslo, potrditev), obvestila o storitvi in računu</td><td>Privolitev; obvestila o storitvi lahko izklopiš v nastavitvah</td></tr>
 <tr><td><b>Starš ali skrbnik:</b> e-poštni naslov starša, čas in dokaz privolitve</td><td>Pridobitev in dokazovanje privolitve za otroka, mlajšega od 15 let</td><td>Zakonska obveznost (čl. 6(1)(c) in 8(2) GDPR, 8. člen ZVOP-2)</td></tr>
@@ -63,10 +65,11 @@ E-pošta za vprašanja o zasebnosti: <a href="mailto:digitnotes.info@gmail.com">
 <p>Če je uporabnik mlajši od 15 let, pošljemo e-pošto staršu ali skrbniku s pojasnilom in povezavo za odločitev. Do potrditve aplikacije ni mogoče uporabljati. Če starš privolitve ne da ali se ne odloči v 14 dneh, račun in vse podatke izbrišemo. Starš lahko privolitev kadarkoli prekliče in zahteva kopijo ali izbris podatkov s sporočilom na <a href="mailto:digitnotes.info@gmail.com">digitnotes.info@gmail.com</a>.</p>
 
 <h2 id="ai">4. AI pomočnik</h2>
-<p>AI pomočnik je neobvezen. Uporabiš ga lahko le, če ga za tvoj račun omogoči administrator <b>in</b> ga ti izrecno vklopiš. Ko ga uporabiš:</p>
+<p>AI pomočnik je neobvezen. Uporabiš ga lahko le, če tvoj paket vključuje AI kredite <b>in</b> ga ti izrecno vklopiš. Ko ga uporabiš:</p>
 <ul>
 <li>se izbrani zapiski (fotografije in besedilo) in tvoja vprašanja pošljejo v obdelavo storitvi Cloudflare Workers AI (odprtokodni model Mistral Small 3.1). V »splošnem pogovoru« se zapiski ne pošiljajo – samo tvoje vprašanje;</li>
 <li><b>iskanje na spletu</b> (samo če ga sam vklopiš z gumbom »Splet« – pred prvim vklopom te aplikacija o tem obvesti): strežnik DigitNotes iz tvojega vprašanja s pomočjo AI sestavi kratko iskalno poizvedbo in jo pošlje Wikipediji (Wikimedia Foundation, Inc., ZDA). Wikipedija ne dobi tvojega imena, e-poštnega naslova ali IP-naslova (poizvedbo pošlje strežnik). V vprašanja ne piši osebnih podatkov. Uporabljeni članki so navedeni kot viri (licenca CC BY-SA);</li>
+<li><b>fotografija v pogovoru</b> (npr. naloga ali snov, ki jo sam fotografiraš): se pošlje v obdelavo storitvi Cloudflare Workers AI in se <b>ne shrani</b> – shrani se le tvoje besedilo in odgovor. Število fotografij je odvisno od paketa (npr. največ 10 na pogovor in 30 na dan);</li>
 <li><b>glasbeni AI (DEMO)</b>, če ti ga dodeli administrator: fotografija notnega zapisa, ki jo sam izbereš, se pošlje v obdelavo storitvi Cloudflare Workers AI in se <b>ne shrani</b> – shrani se le besedilni odgovor v pogovoru;</li>
 <li>se podatki <b>ne uporabljajo za učenje</b> AI modelov;</li>
 <li>se prepisi fotografij in pogovori shranijo v tvoj račun, da jih lahko ponovno uporabiš. Izbrišeš jih lahko kadarkoli;</li>
@@ -95,6 +98,10 @@ E-pošta za vprašanja o zasebnosti: <a href="mailto:digitnotes.info@gmail.com">
 <tr><th>Podatki</th><th>Rok hrambe</th></tr>
 <tr><td>Račun in vsa vsebina</td><td>Dokler račun obstaja. Ob izbrisu računa se izbrišejo takoj.</td></tr>
 <tr><td>Neuporabljeni računi (šolski dnevi)</td><td>Po 5 šolskih dneh brez uporabe opozorilo, po 7 zamrznitev. Brez prošnje za obnovitev v 170 urah (ali ob zavrnjeni prošnji) račun izbrišemo; podatke hranimo še 10 dni zaradi morebitne obnove, nato jih trajno izbrišemo. Podrobnosti v <a href="pogoji.html">pogojih uporabe</a> (10. točka).</td></tr>
+<tr><td>Zamrznjen račun, ko na mesto čakajo drugi</td><td>Če v 6 urah od zamrznitve ne oddaš prošnje za obnovitev in na mesto čakajo drugi, se uvrstiš v čakalno vrsto. Zvezki in ocene se hranijo še 30 dni, nato se izbrišejo (račun ostane v vrsti).</td></tr>
+<tr><td>Zvezki po spremembi paketa</td><td>Če nov paket ne vključuje zvezkov, jih hranimo še 30 dni. Če se paket v tem času spremeni nazaj, ostanejo, sicer se izbrišejo.</td></tr>
+<tr><td>Povabljeni, ki se še niso prijavili (čakalna vrsta)</td><td>Ime in e-pošto izbrišemo po 180 dneh v čakalni vrsti ali prej, če to zahtevaš.</td></tr>
+<tr><td>Statistika uporabe</td><td>180 dni, ob izbrisu računa takoj</td></tr>
 <tr><td>Besedilo prošnje za obnovitev</td><td>Do odločitve administratorja; ob obnovi se izbriše.</td></tr>
 <tr><td>Neaktivni računi brez urnika</td><td>Po 24 mesecih brez prijave te opozorimo po e-pošti, po nadaljnjih 30 dneh račun izbrišemo.</td></tr>
 <tr><td>Račun, ki čaka na privolitev starša</td><td>Največ 14 dni</td></tr>
