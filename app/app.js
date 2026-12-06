@@ -2,7 +2,7 @@
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
 const SITE = '../';
-const VER = '2.4.1';
+const VER = '2.5.0';
 
 // ============================================================ ikone
 const P = {
@@ -29,7 +29,7 @@ const P = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', alert: '<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.4L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/>',
   u_cup: '<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/>', u_flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.5 1.4 2 2.4 2.5 2.9z"/>',
-  vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', u_swap: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>', u_note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', u_okc: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', u_ban: '<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>',
+  micx: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 11.5 5.4M19 10v1a7 7 0 0 1-.5 2.6M12 18v4M3 3l18 18"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', u_swap: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>', u_note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', u_okc: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', u_ban: '<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/>',
   u_chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', u_cards: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>', u_quiz: '<path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/>', u_sum: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   u_pin: '<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>', u_hw: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>', u_mailo: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>', u_palm: '<path d="M12 22V11M12 11c-2-4-6-5-9-4 3 0 6 2 7 5M12 11c2-4 6-5 9-4-3 0-6 2-7 5M12 11c0-4-2-7-5-8 2 2 3 5 3 8M12 11c0-4 2-7 5-8-2 2-3 5-3 8"/>',
   s_ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>', s_calc: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M8.5 6h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/>', s_sigma: '<path d="M18 4H6l6 8-6 8h12"/>',
@@ -305,7 +305,7 @@ function render() {
   if (keep) { const el = $(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch { } } }
   const t = $('top'); if (t) t.classList.toggle('sc', scrollY > 4);
   festHello(); setTimeout(festGift, 500);
-  if (S.view === 'ai') { const c = $('chatEnd'); if (c) c.scrollIntoView({ block: 'end' }); typewriter(); aiGrow(); }
+  if (S.view === 'ai') { const c = $('chatEnd'); if (c) c.scrollIntoView({ block: 'end' }); typewriter(); aiGrow(); aimgHydrate(); }
 }
 function go(v) { S.view = v; render(); scrollTo(0, 0); }
 addEventListener('scroll', () => { const t = $('top'); if (t) t.classList.toggle('sc', scrollY > 4); }, { passive: true });
@@ -696,39 +696,42 @@ function vAi() {
   if (g) return `<div class="h1" style="margin:6px 2px 12px">Uči se <span class="beta">BETA</span></div>` + g;
   if (!A.nid) A.nid = (D.nb || [])[0]?.id || 'general';
   if (A.nid !== 'general' && !nbAny(A.nid)) A.nid = (D.nb || [])[0]?.id || 'general';
-  const gen = A.nid === 'general' || A.mode === 'santa';
+  const gen = A.nid === 'general' || A.mode === 'santa' || A.mode === 'ultra';
   if (gen && A.mode === 'summary') A.mode = 'chat';
   const n = gen ? { id: 'general', name: 'Splošni pogovor' } : nbAny(A.nid), ph = gen ? [] : allPh().filter(p => p.nid === n.id), noOcr = ph.filter(p => !p.hasOcr).length;
   const lim = U.ai.limit || 0, used = D.aiUsed || 0, empty = !A.msgs.length;
   const modes = (gen ? [['chat', 'Pogovor', 'u_chat'], ['cards', 'Kartice', 'u_cards'], ['test', 'Test', 'u_quiz']] : [['chat', 'Pogovor', 'u_chat'], ['summary', 'Povzetek', 'u_sum'], ['cards', 'Kartice', 'u_cards'], ['test', 'Test', 'u_quiz']]).concat(U.ai.music ? [['music', 'Glasba', 's_music']] : []);
   if (santaOn()) modes.unshift(['santa', 'Božiček', 'u_chat']);
+  if (ultraOnC()) modes.unshift(['ultra', 'Ultra AI', 'spark']);
+  if (A.mode === 'ultra' && !ultraOnC()) A.mode = 'chat';
+  const ultra = A.mode === 'ultra';
   if (A.mode === 'santa' && !santaOn()) A.mode = 'chat';
   const santa = A.mode === 'santa';
   if (A.mode === 'music' && !U.ai.music) A.mode = 'chat';
-  const free = A.mode === 'chat' || A.mode === 'music' || santa || gen, title = A.chat ? ((D.chats || []).find(c => c.id === A.chat)?.title || 'Pogovor') : 'Nov pogovor';
+  const free = A.mode === 'chat' || A.mode === 'music' || santa || ultra || gen, title = A.chat ? ((D.chats || []).find(c => c.id === A.chat)?.title || 'Pogovor') : 'Nov pogovor';
   const first = esc((U.name || '').split(' ')[0]);
   const hour = new Date().getHours(), greet = hour < 11 ? 'Dobro jutro' : hour < 18 ? 'Živjo' : 'Dober večer';
-  const sugg = santa ? [['santa', 'Zakaj pozimi sneži?'], ['santa', 'Pomagaj mi z ulomki'], ['santa', 'Kako deluje fotosinteza?'], ['santa', 'Daj mi uganko za ponavljanje poštevanke']] : A.mode === 'music' ? [['music', 'Napiši lestvico G-dur'], ['music', 'Razloži četrtinko in osminko'], ['music', 'Kaj je kvinta? Pokaži primer.'], ['music', 'Napiši kratko melodijo v 3/4 taktu']] : gen ? [['chat', 'Razloži mi fotosintezo po korakih'], ['chat', 'Kako rešim kvadratno enačbo?'], ['cards', 'Glavna mesta Evrope'], ['test', 'Druga svetovna vojna']]
+  const sugg = ultra ? [['ultra', 'Nariši živalsko celico in njene dele'], ['ultra', 'Razloži fotosintezo kot video'], ['ultra', 'Kako izračunam ploščino kroga?'], ['ultra', 'Uprizori bitko pri Waterlooju kot sliko']] : santa ? [['santa', 'Zakaj pozimi sneži?'], ['santa', 'Pomagaj mi z ulomki'], ['santa', 'Kako deluje fotosinteza?'], ['santa', 'Daj mi uganko za ponavljanje poštevanke']] : A.mode === 'music' ? [['music', 'Napiši lestvico G-dur'], ['music', 'Razloži četrtinko in osminko'], ['music', 'Kaj je kvinta? Pokaži primer.'], ['music', 'Napiši kratko melodijo v 3/4 taktu']] : gen ? [['chat', 'Razloži mi fotosintezo po korakih'], ['chat', 'Kako rešim kvadratno enačbo?'], ['cards', 'Glavna mesta Evrope'], ['test', 'Druga svetovna vojna']]
     : [['summary', 'Povzemi zvezek'], ['cards', 'Naredi kartice za ponavljanje'], ['test', 'Preizkusi moje znanje'], ['chat', 'Kaj je najpomembnejše za test?']];
-  const ph_ = santa ? 'Vprašaj Božička …' : A.mode === 'music' ? 'Vprašaj o glasbi ali pošlji fotografijo not …' : A.mode === 'chat' ? (gen ? 'Vprašaj karkoli …' : `Vprašaj o snovi iz zvezka ${n.name} …`) : gen ? 'Vpiši temo …' : 'Tema (neobvezno) …';
+  const ph_ = ultra ? (A.tool === 'image' ? 'Opiši sliko, ki jo želiš …' : A.tool === 'video' ? 'Kaj naj razložim v videu?' : 'Vprašaj, prosi za sliko ali video …') : santa ? 'Vprašaj Božička …' : A.mode === 'music' ? 'Vprašaj o glasbi ali pošlji fotografijo not …' : A.mode === 'chat' ? (gen ? 'Vprašaj karkoli …' : `Vprašaj o snovi iz zvezka ${n.name} …`) : gen ? 'Vpiši temo …' : 'Tema (neobvezno) …';
   const composer = `<form class="composer" data-f="aiAsk">
       ${(A.mode === 'music' || A.mode === 'chat' || santa) && A.img ? `<div class="imgchip"><img src="${A.img}" alt="Fotografija"><span class="grow xs">${A.mode === 'music' ? 'Fotografija notnega zapisa' : 'Fotografija za AI'}</span><button type="button" data-a="musicImgDel" aria-label="Odstrani">${ic('x', 'ic-s')}</button></div>` : ''}
       <textarea id="ai_q" rows="1" placeholder="${esc(ph_)}" maxlength="2000" ${A.busy ? 'disabled' : ''}></textarea>
       <div class="crow">
-        ${santa ? `<button type="button" class="tog ${S.ai.voice !== false ? 'on' : ''}" data-a="santaVoice" title="Božiček odgovarja na glas">${ic('vol', 'ic-s')}<span>${S.ai.voice !== false ? 'Glas' : 'Tiho'}</span></button>` : ''}<label class="srcpill${santa ? ' hide' : ''}" title="Vir">${n.ro || !gen ? sIc(n, 'xs') : ic('u_chat', 'ic-s')}<select data-c="aiNb" aria-label="Vir"><option value="general" ${gen ? 'selected' : ''}>Splošni pogovor (brez zapiskov)</option><optgroup label="Moji zvezki">${(D.nb || []).map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)}</option>`).join('')}</optgroup>${(D.co || []).length ? `<optgroup label="Deljeni z mano">${D.co.map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)} (${esc(x.author)})</option>`).join('')}</optgroup>` : ''}</select>${ic('chev', 'ic-s')}</label>
-        ${A.mode === 'music' || A.mode === 'chat' || santa ? `<label class="tog" title="Fotografiraj nalogo ali snov" aria-label="Fotografija">${ic('cam', 'ic-s')}<input type="file" accept="image/*" data-c="musicImg" hidden></label>` : ''}
+        ${ultra ? `<span class="utools">${[['auto', 'Samodejno', 'spark'], ['image', 'Slika', 'img'], ['video', 'Video', 'play']].map(([k, l, i]) => `<button type="button" class="tog ${(A.tool || 'auto') === k ? 'on' : ''}" data-a="ultraTool" data-t="${k}" title="${l}" aria-label="${l}">${ic(i, 'ic-s')}<span>${l}</span></button>`).join('')}</span><button type="button" class="livebtn" data-a="liveStart" title="Pogovor v živo">${ic('mic', 'ic-s')}<span>V živo</span></button>` : ''}${santa ? `<button type="button" class="tog ${S.ai.voice !== false ? 'on' : ''}" data-a="santaVoice" title="Božiček odgovarja na glas">${ic('vol', 'ic-s')}<span>${S.ai.voice !== false ? 'Glas' : 'Tiho'}</span></button>` : ''}<label class="srcpill${santa || ultra ? ' hide' : ''}" title="Vir">${n.ro || !gen ? sIc(n, 'xs') : ic('u_chat', 'ic-s')}<select data-c="aiNb" aria-label="Vir"><option value="general" ${gen ? 'selected' : ''}>Splošni pogovor (brez zapiskov)</option><optgroup label="Moji zvezki">${(D.nb || []).map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)}</option>`).join('')}</optgroup>${(D.co || []).length ? `<optgroup label="Deljeni z mano">${D.co.map(x => `<option value="${x.id}" ${x.id === n.id ? 'selected' : ''}>${optN(x)} (${esc(x.author)})</option>`).join('')}</optgroup>` : ''}</select>${ic('chev', 'ic-s')}</label>
+        ${(A.mode === 'music' || A.mode === 'chat' || santa) && !ultra ? `<label class="tog" title="Fotografiraj nalogo ali snov" aria-label="Fotografija">${ic('cam', 'ic-s')}<input type="file" accept="image/*" data-c="musicImg" hidden></label>` : ''}
         ${A.mode === 'chat' ? `<button type="button" class="tog ${A.web ? 'on' : ''}" data-a="webToggle" title="Išči na spletu (Wikipedija)">${ic('globe', 'ic-s')}<span>Splet</span></button>` : ''}
         <span class="grow"></span>
         ${free ? `<button class="send" type="submit" ${A.busy ? 'disabled' : ''} aria-label="Pošlji">${ic('up')}</button>` : `<button class="btn btn-k btn-sm" type="button" data-a="aiRun" ${A.busy ? 'disabled' : ''}>${ic('spark', 'ic-s')} Pripravi ${{ summary: 'povzetek', cards: 'kartice', test: 'test' }[A.mode]}</button>`}
       </div></form>`;
-  const seg = `<div class="aimodes">${modes.map(([m, l, i]) => `<button class="${A.mode === m ? 'on' : ''}${m === 'santa' ? ' santab' : ''}" data-a="aiMode" data-m="${m}">${m === 'santa' ? santaSvg('santai') : ic(i, 'ic-s')}${l}${m === 'music' ? ' <span class="beta">DEMO</span>' : ''}</button>`).join('')}</div>`;
+  const seg = `<div class="aimodes">${modes.map(([m, l, i]) => `<button class="${A.mode === m ? 'on' : ''}${m === 'santa' ? ' santab' : ''}${m === 'ultra' ? ' ultrab' : ''}" data-a="aiMode" data-m="${m}">${m === 'santa' ? santaSvg('santai') : ic(i, 'ic-s')}${l}${m === 'music' ? ' <span class="beta">DEMO</span>' : ''}</button>`).join('')}</div>`;
   const ocrN = !gen && noOcr ? `<div class="ocrbar">${ic('info', 'ic-s')}<span class="grow">${noOcr} ${noOcr === 1 ? 'fotografija še ni prebrana' : noOcr === 2 ? 'fotografiji še nista prebrani' : noOcr < 5 ? 'fotografije še niso prebrane' : 'fotografij še ni prebranih'}</span><button data-a="aiOcr">Preberi</button></div>` : '';
   return `<div class="aiv ${empty ? 'empty' : ''}">
   <div class="aitop"><button class="ib" data-a="aiHist" aria-label="Zgodovina pogovorov">${ic('menu')}</button><div class="grow t">${esc(title)}</div><button class="ib" data-a="go" data-v="focus" aria-label="Fokus">${FT.phase ? `<span class="xs b">${fmtClock(focusLeft())}</span>` : ic('timer')}</button><button class="ib" data-a="aiNew" aria-label="Nov pogovor">${ic('newc')}</button></div>
-  ${empty ? `${santa ? `<div class="hero santah">${santaSvg('santabig')}<h1>Ho, ho, ho, ${first}!<br><span>Vprašaj me karkoli – odgovorim ti na glas.</span></h1></div>` : `<div class="hero"><div class="mark">${ic('spark')}</div><h1>${greet}, ${first}.<br><span>${A.mode === 'music' ? 'Kaj se danes učiva o glasbi?' : 'Kaj se danes učiva?'}</span></h1></div>`}
+  ${empty ? `${ultra ? `<div class="hero ultrah"><div class="uorb"></div><h1>${greet}, ${first}.<br><span>Piši, govori ali prosi za sliko in video.</span></h1><button class="btn btn-p ulivebig" data-a="liveStart">${ic('mic', 'ic-s')} Začni pogovor v živo</button></div>` : santa ? `<div class="hero santah">${santaSvg('santabig')}<h1>Ho, ho, ho, ${first}!<br><span>Vprašaj me karkoli – odgovorim ti na glas.</span></h1></div>` : `<div class="hero"><div class="mark">${ic('spark')}</div><h1>${greet}, ${first}.<br><span>${A.mode === 'music' ? 'Kaj se danes učiva o glasbi?' : 'Kaj se danes učiva?'}</span></h1></div>`}
     ${seg}${ocrN}${composer}
     <div class="sugg">${sugg.map(([m, q]) => `<button data-a="aiSuggest" data-m="${m}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`
-  : `<div class="thread">${A.msgs.map(aiMsg).join('')}${A.busy ? `<div class="amsg"><div class="amark spin${santa ? ' sm' : ''}">${santa ? santaSvg() : ic('spark')}</div><div class="thinking">${santa ? 'Božiček razmišlja …' : 'Razmišljam …'}</div></div>` : ''}<div id="chatEnd"></div></div>
+  : `<div class="thread">${A.msgs.map(aiMsg).join('')}${A.busy ? `<div class="amsg"><div class="amark spin${santa ? ' sm' : ''}${ultra ? ' ux' : ''}">${santa ? santaSvg() : ic('spark')}</div><div class="thinking">${santa ? 'Božiček razmišlja …' : A.busyKind === 'video' ? 'Pripravljam video: prizori, pripoved in slike … (do pol minute)' : A.busyKind === 'image' ? 'Rišem sliko …' : 'Razmišljam …'}</div></div>` : ''}<div id="chatEnd"></div></div>
     <div class="dock">${seg}${ocrN}${composer}</div>`}
   <p class="aifoot">${santa ? 'Božiček je AI pomočnik (umetna inteligenca), ne prava oseba. Glas ustvari tvoja naprava – nič se ne snema. Na voljo do 31. decembra. ' : ''}AI se lahko zmoti – preveri pomembne podatke. ${gen ? '' : 'Odgovori temeljijo na tvojih zapiskih. '}AI krediti: ${used}/${U.ai.limit == null ? '∞' : U.ai.limit} ta mesec.${U.role === 'user' && PL().id !== 'ultra' ? ' Do 10 fotografij na pogovor in 30 na dan.' : ''}</p>
   </div>`;
@@ -971,6 +974,8 @@ function aiMsg(m, idx) {
   if (m.role === 'user') return `<div class="umsg">${esc(m.content)}</div>`;
   let o; try { o = JSON.parse(m.content); } catch { o = { mode: 'chat', text: m.content }; }
   const tw = S.ai.tw === idx ? ' data-tw="1"' : '';
+  if (o.mode === 'image' && o.img) return imageMsg(o, idx);
+  if (o.mode === 'video' && o.scenes?.length) return videoMsg(o, idx);
   if (o.mode === 'santa') return `<div class="amsg santam" data-i="${idx}"><div class="amark sm">${santaSvg()}</div><div class="abody md"${tw}>${richText(o.text)}</div><div class="row" style="gap:6px;margin:6px 0 0 44px">${voiceOk() ? `<button class="btn btn-s btn-sm" data-a="santaSay" data-i="${idx}">${ic('vol', 'ic-s')} Poslušaj</button>` : ''}</div></div>`;
   if (o.mode === 'cards') { const a = parseJSON(o.text); if (a?.length) return `<div class="amsg"><div class="amark">${ic('spark')}</div><div class="abody">${cardsHtml(a, idx)}</div>${aiActs(idx)}</div>`; }
   if (o.mode === 'test') { const a = parseJSON(o.text); if (a?.length) return `<div class="amsg"><div class="amark">${ic('spark')}</div><div class="abody">${testHtml(a, idx)}</div>${aiActs(idx)}</div>`; }
@@ -995,10 +1000,20 @@ async function aiAsk(mode, message, opt = {}) {
   const A = S.ai; if (A.busy) return null;
   const web = mode === 'chat' && !!A.web, image = mode === 'music' || mode === 'chat' || mode === 'santa' ? A.img || null : null;
   if (mode === 'santa') { santaStop(); if (A.voice !== false) santaUnlock(); }
+  if (mode === 'ultra') {
+    const route = ultraRoute(message || '', A.tool);
+    if (route !== 'chat') {
+      if (!message) return toast('Opiši, kaj naj ustvarim.', true);
+      A.msgs.push({ role: 'user', content: message }); A.busy = true; A.busyKind = route; A.tool = 'auto'; render();
+      try { const r = await api(route === 'video' ? '/ai/video' : '/ai/image', { message, chatId: A.chat }); A.chat = r.chatId; A.msgs.push({ role: 'assistant', content: r.reply }); }
+      catch (e) { A.msgs.pop(); toast(e.message, true); }
+      A.busy = false; A.busyKind = null; render(); return;
+    }
+  }
   A.busy = true; A.msgs.push({ role: 'user', content: (image ? '📷 ' : '') + (message && (mode === 'chat' || mode === 'music' || mode === 'santa') ? message : mode === 'music' ? '[fotografija notnega zapisa]' : mode === 'chat' || mode === 'santa' ? '[fotografija]' : ({ summary: 'Pripravi povzetek', cards: 'Pripravi kartice', test: 'Pripravi test' }[mode] + (message ? ': ' + message : ''))) + (web ? ' 🌐' : '') }); if (!opt.quiet) render();
   let reply = null;
   try {
-    const r = await api('/ai/ask', { nid: mode === 'santa' ? 'general' : A.nid, mode, message, chatId: A.chat, web, image: image || undefined }); A.img = null;
+    const r = await api('/ai/ask', { nid: mode === 'santa' || mode === 'ultra' ? 'general' : A.nid, mode, message, chatId: A.chat, web, image: image || undefined }); A.img = null;
     A.chat = r.chatId; A.msgs.push({ role: 'ai', content: JSON.stringify({ mode: r.mode, text: r.reply, web: r.web }) }); A.tw = A.msgs.length - 1; D.aiUsed = (D.aiUsed || 0) + 1 + (web ? 0 : 0);
     reply = r.reply;
     if (mode !== 'music' && !r.general && !r.sources.photos && !r.sources.texts) toast('V zvezku ni prebranih zapiskov – odgovor je splošen.', true);
@@ -1324,7 +1339,7 @@ function userRow(u) {
   if (u.status === 'invited') acts.push(`<button class="btn btn-s btn-sm" data-a="uState" data-do="invite" data-id="${u.id}">Pošlji znova</button>`);
   if (['active', 'onboard', 'parent'].includes(u.status)) acts.push(`<button class="btn btn-s btn-i" data-a="uMenu" data-id="${u.id}" title="Več">${ic('menu', 'ic-s')}</button>`);
   return `<div class="it" style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>${esc(u.name)}</b> ${u.username ? `<span class="mut sm">@${esc(u.username)}</span>` : ''}<div class="mut xs">${esc(u.email)}</div>
-    <div class="row-w" style="gap:5px;margin-top:5px">${planPill(u.plan, A.plans?.[u.plan]?.name)}${st}${u.ai_voice ? '<span class="pill r">🎅 Božiček</span>' : ''}${u.minor ? '<span class="pill">&lt;15</span>' : ''}${u.status !== 'queued' && u.status !== 'invited' ? `<span class="pill">${ic('spark', 'ic-s')} ${u.ai_used || 0}/${u.cr_limit == null ? '∞' : u.cr_limit}</span>${u.nb_limit !== 0 ? `<span class="pill">${u.nbs}${u.nb_limit == null ? '' : '/' + u.nb_limit} zv. · ${mb(u.bytes)}</span>` : ''}<span class="pill">aktiven ${since(u.last_active)}</span>` : ''}${u.nb_purge_at ? `<span class="pill r">zvezki do ${fmtS(new Date(u.nb_purge_at).toISOString().slice(0, 10))}</span>` : ''}</div></div>
+    <div class="row-w" style="gap:5px;margin-top:5px">${planPill(u.plan, A.plans?.[u.plan]?.name)}${st}${u.ai_voice ? '<span class="pill r">🎅 Božiček</span>' : ''}${u.ai_ultra ? '<span class="pill" style="background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff">Ultra AI</span>' : ''}${u.minor ? '<span class="pill">&lt;15</span>' : ''}${u.status !== 'queued' && u.status !== 'invited' ? `<span class="pill">${ic('spark', 'ic-s')} ${u.ai_used || 0}/${u.cr_limit == null ? '∞' : u.cr_limit}</span>${u.nb_limit !== 0 ? `<span class="pill">${u.nbs}${u.nb_limit == null ? '' : '/' + u.nb_limit} zv. · ${mb(u.bytes)}</span>` : ''}<span class="pill">aktiven ${since(u.last_active)}</span>` : ''}${u.nb_purge_at ? `<span class="pill r">zvezki do ${fmtS(new Date(u.nb_purge_at).toISOString().slice(0, 10))}</span>` : ''}</div></div>
     <div class="row" style="gap:6px">${acts.join('')}${u.status !== 'queued' && u.status !== 'invited' ? `<button class="btn btn-s btn-i" data-a="msgForm" data-id="${u.id}" title="Sporočilo">${ic('send', 'ic-s')}</button>` : ''}<button class="btn btn-s btn-i" data-a="userForm" data-id="${u.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${u.id}" title="Izbriši">${ic('trash', 'ic-s')}</button></div></div>`;
 }
 function uMenu(id) {
@@ -1363,6 +1378,180 @@ function santaSay(idx) {
   speechSynthesis.speak(u);
 }
 if (voiceOk()) speechSynthesis.onvoiceschanged = () => { };
+
+// ============================================================ ULTRA AI (2.5): slike, video razlage, pogovor v živo
+const ultraOnC = () => !!U?.ai?.ultra;
+const RX_VID = /\b(video\w*|posnet\w*|animacij\w*)\b/i, RX_IMG = /\b(nariš\w*|naslika\w*|uprizori\w*|ilustrir\w*|slik[aoei]\w*|skico)\b/i;
+const ultraRoute = (txt, tool) => tool === 'image' || tool === 'video' ? tool : RX_VID.test(txt) ? 'video' : RX_IMG.test(txt) ? 'image' : 'chat';
+const AIC = new Map();
+function aimgLoad(id) {
+  if (AIC.has(id)) return AIC.get(id);
+  const p = api('/ai/img?id=' + encodeURIComponent(id), undefined, true).then(r => r.blob()).then(b => URL.createObjectURL(b)).catch(() => '');
+  AIC.set(id, p); return p;
+}
+function aimgHydrate(root = document) { root.querySelectorAll('img[data-aimg]:not([src])').forEach(el => aimgLoad(el.dataset.aimg).then(u => { if (u) el.src = u; })); }
+async function aimgDownload(id, name) { const u = await aimgLoad(id); if (!u) return; const a = document.createElement('a'); a.href = u; a.download = name || 'DigitNotes_slika.jpg'; document.body.appendChild(a); a.click(); a.remove(); }
+const ultraMark = () => `<div class="amark ux">${ic('spark')}</div>`;
+function imageMsg(o, idx) { return `<div class="amsg">${ultraMark()}<div class="abody"><figure class="aiimg"><img data-aimg="${esc(o.img)}" alt="${esc(o.text)}"><figcaption>${esc(o.text)}</figcaption></figure><div class="row" style="gap:6px;margin-top:6px"><button class="btn btn-s btn-sm" data-a="aimgDl" data-id="${esc(o.img)}">${ic('dl', 'ic-s')} Prenesi</button><button class="btn btn-s btn-sm" data-a="aimgZoom" data-id="${esc(o.img)}">${ic('eye', 'ic-s')} Povečaj</button></div></div></div>`; }
+function videoMsg(o, idx) { return `<div class="amsg">${ultraMark()}<div class="abody"><button class="vcard" data-a="vidPlay" data-i="${idx}"><img data-aimg="${esc(o.scenes[0].img)}" alt=""><span class="vplay">${ic('play')}</span><span class="vmeta"><b>${esc(o.title)}</b><small>Video razlaga · ${o.scenes.length} prizorov · ${Math.round(o.scenes.reduce((a, s) => a + vDur(s), 0) / 1000)} s</small></span></button></div></div>`; }
+const vDur = s => Math.max(3800, speechText(s.say).length * 68 + 900);
+// ---- predvajalnik video razlage (slike + pripoved naprave + napisi)
+const VPL = { el: null, o: null, i: 0, paused: false, t: null };
+function ttsVoice() { if (!voiceOk()) return null; const v = speechSynthesis.getVoices().filter(x => /^sl/i.test(x.lang)); return v.find(x => x.localService) || v[0] || null; }
+function sayText(text, { onend, onword, pitch = 1, rate = 1.02 } = {}) {
+  const v = ttsVoice(); if (!v) { setTimeout(() => onend?.(), Math.max(1500, text.length * 60)); return false; }
+  const u = new SpeechSynthesisUtterance(text); try { u.voice = v; } catch { } u.lang = v.lang; u.pitch = pitch; u.rate = rate;
+  u.onboundary = e => onword?.(e.charIndex); u.onend = u.onerror = () => onend?.(); speechSynthesis.speak(u); return true;
+}
+function vidOpen(idx) {
+  const m = S.ai.msgs[idx]; let o; try { o = JSON.parse(m.content); } catch { return; }
+  vidClose(); VPL.o = o; VPL.i = 0; VPL.paused = false;
+  const el = document.createElement('div'); el.className = 'vplayer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.title);
+  el.innerHTML = `<div class="vbars">${o.scenes.map((_, i) => `<i data-k="${i}"><b></b></i>`).join('')}</div>
+    <div class="vtop"><b>${esc(o.title)}</b><button data-a="vidDl" title="Prenesi video">${ic('dl')}</button><button data-a="vidClose" title="Zapri">${ic('x')}</button></div>
+    <div class="vstage">${o.scenes.map((s, i) => `<img data-aimg="${esc(s.img)}" class="vimg k${i % 4}" data-k="${i}" alt="">`).join('')}</div>
+    <div class="vcap"><div class="vct"></div><div class="vsay"></div></div>
+    <div class="vnav"><button data-a="vidStep" data-n="-1" aria-label="Nazaj"></button><button data-a="vidPause" aria-label="Premor"></button><button data-a="vidStep" data-n="1" aria-label="Naprej"></button></div>
+    <div class="vpause hide">${ic('play')}</div>`;
+  document.body.appendChild(el); VPL.el = el; aimgHydrate(el); vidScene(0);
+}
+function vidScene(i) {
+  const o = VPL.o, el = VPL.el; if (!el) return; clearTimeout(VPL.t); try { speechSynthesis.cancel(); } catch { }
+  if (i >= o.scenes.length) { VPL.i = o.scenes.length - 1; el.querySelector('.vpause').classList.remove('hide'); VPL.paused = true; return; }
+  VPL.i = Math.max(0, i); const s = o.scenes[VPL.i], d = vDur(s);
+  el.querySelectorAll('.vimg').forEach(x => x.classList.toggle('on', +x.dataset.k === VPL.i));
+  el.querySelectorAll('.vbars i').forEach(x => { const k = +x.dataset.k, b = x.firstChild; b.style.transition = 'none'; b.style.width = k < VPL.i ? '100%' : '0'; if (k === VPL.i) { void b.offsetWidth; b.style.transition = `width ${d}ms linear`; b.style.width = '100%'; } });
+  el.querySelector('.vct').textContent = s.cap || ''; const words = speechText(s.say).split(' ');
+  el.querySelector('.vsay').innerHTML = words.map((w, k) => `<span data-w="${k}">${esc(w)}</span>`).join(' ');
+  const starts = []; let c = 0; words.forEach(w => { starts.push(c); c += w.length + 1; });
+  let done = false; const next = () => { if (done || VPL.paused) return; done = true; VPL.t = setTimeout(() => vidScene(VPL.i + 1), 450); };
+  const spoke = sayText(speechText(s.say), { onend: next, onword: ci => { let k = 0; while (k + 1 < starts.length && starts[k + 1] <= ci) k++; el.querySelectorAll('.vsay span').forEach(x => x.classList.toggle('on', +x.dataset.w <= k)); } });
+  if (!spoke) VPL.t = setTimeout(next, d); else VPL.t = setTimeout(next, d + 6000);
+}
+function vidPause() { if (!VPL.el) return; VPL.paused = !VPL.paused; VPL.el.querySelector('.vpause').classList.toggle('hide', !VPL.paused); VPL.el.classList.toggle('paused', VPL.paused); if (VPL.paused) { clearTimeout(VPL.t); try { speechSynthesis.cancel(); } catch { } } else vidScene(VPL.i >= VPL.o.scenes.length - 1 && VPL.el.querySelector('.vbars i:last-child b').style.width === '100%' ? 0 : VPL.i); }
+function vidClose() { clearTimeout(VPL.t); try { speechSynthesis.cancel(); } catch { } VPL.el?.remove(); VPL.el = null; }
+// izvoz v video datoteko (slike, napisi in prehodi; brez zvoka, ker glas ustvari naprava)
+async function vidExport() {
+  const o = VPL.o; if (!o || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('Ta brskalnik ne omogoča izvoza videa.', true);
+  const mt = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!mt) return toast('Ta brskalnik ne omogoča izvoza videa.', true);
+  toast('Pripravljam video … to traja toliko, kot je video dolg.');
+  const imgs = await Promise.all(o.scenes.map(s => aimgLoad(s.img).then(u => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = u; }))));
+  const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mt, videoBitsPerSecond: 4e6 }), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data);
+  const wrap = (t, maxW, f) => { x.font = f; const ws = t.split(' '), l = []; let cur = ''; ws.forEach(w => { const tt = cur ? cur + ' ' + w : w; if (x.measureText(tt).width > maxW && cur) { l.push(cur); cur = w; } else cur = tt; }); if (cur) l.push(cur); return l; };
+  const durs = o.scenes.map(vDur), total = durs.reduce((a, b) => a + b, 0) + 1200; let t0;
+  rec.start(200);
+  await new Promise(res => {
+    const frame = ts => {
+      if (!t0) t0 = ts; const t = ts - t0; let acc = 0, i = 0; while (i < durs.length - 1 && t > acc + durs[i]) { acc += durs[i]; i++; }
+      const p = Math.min(1, (t - acc) / durs[i]), im = imgs[i], s = o.scenes[i];
+      x.fillStyle = '#06110e'; x.fillRect(0, 0, W, H);
+      if (im) { x.save(); x.globalAlpha = .35; x.filter = 'blur(28px)'; x.drawImage(im, -200, -100, H + 200, H + 200); x.restore(); const bx = 40, by = 210, bs = W - 80, z = 1 + .08 * p, sz = bs * z, ox = bx - (sz - bs) / 2 + (i % 2 ? -1 : 1) * 12 * p, oy = by - (sz - bs) / 2; x.save(); x.beginPath(); x.roundRect ? x.roundRect(bx, by, bs, bs, 36) : x.rect(bx, by, bs, bs); x.clip(); x.drawImage(im, ox, oy, sz, sz); x.restore(); }
+      if (t - acc < 400 && i > 0) { x.fillStyle = `rgba(6,17,14,${1 - (t - acc) / 400})`; x.fillRect(0, 0, W, H); }
+      x.fillStyle = '#34d399'; x.font = '700 30px system-ui,sans-serif'; x.fillText('DigitNotes', 40, 90);
+      x.fillStyle = '#fff'; wrap(o.title, W - 80, '800 44px system-ui,sans-serif').slice(0, 2).forEach((l, k) => x.fillText(l, 40, 150 + k * 50));
+      x.fillStyle = '#a7f3d0'; wrap(s.cap || '', W - 80, '800 46px system-ui,sans-serif').slice(0, 2).forEach((l, k) => x.fillText(l, 40, W + 230 + k * 56));
+      x.fillStyle = 'rgba(255,255,255,.92)'; wrap(speechText(s.say), W - 80, '500 34px system-ui,sans-serif').slice(0, 7).forEach((l, k) => x.fillText(l, 40, W + 360 + k * 46));
+      o.scenes.forEach((_, k) => { const bw = (W - 80 - (o.scenes.length - 1) * 8) / o.scenes.length, bx = 40 + k * (bw + 8); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(bx, 30, bw, 6); x.fillStyle = '#fff'; x.fillRect(bx, 30, bw * (k < i ? 1 : k === i ? p : 0), 6); });
+      if (t < total) requestAnimationFrame(frame); else res();
+    };
+    requestAnimationFrame(frame);
+  });
+  rec.stop(); await new Promise(r => rec.onstop = r);
+  const ext = mt.startsWith('video/mp4') ? 'mp4' : 'webm', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(ch, { type: mt.split(';')[0] })); a.download = `DigitNotes_${(o.title || 'video').replace(/[^\wčšžČŠŽ -]/g, '').slice(0, 40)}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+  toast('Video je prenesen (brez zvoka – pripoved predvaja naprava v aplikaciji).');
+}
+// ---- pogovor v živo (govor → besedilo na strežniku (Whisper), odgovor prebere naprava)
+const LV = { on: false, st: 'idle', items: [] };
+const JUNK = /^(hvala( za ogled| lepa)?|podnapis\w*.*|prevod\w*.*|\.+|…)[.!]?$/i;
+function liveRender() {
+  if (!LV.el) return;
+  const st = { listen: 'Poslušam …', hear: 'Poslušam …', think: 'Razmišljam …', speak: 'Govorim … (tapni, da me prekineš)', mute: 'Mikrofon je izklopljen', idle: '' }[LV.st] || '';
+  LV.el.className = 'live s-' + LV.st;
+  LV.el.querySelector('.lst').textContent = st;
+  LV.el.querySelector('[data-a=liveMute]').innerHTML = LV.muted ? `${ic('micx')}<span>Vklopi</span>` : `${ic('mic')}<span>Utišaj</span>`;
+  const tr = LV.el.querySelector('.ltr');
+  tr.innerHTML = LV.items.map((m, k) => m.role === 'user' ? `<div class="lu">${esc(m.text)}</div>` : m.kind === 'image' ? `<div class="la"><img data-aimg="${esc(m.img)}" class="limg" alt=""><div>${esc(m.text)}</div></div>` : m.kind === 'video' ? `<div class="la"><button class="btn btn-p btn-sm" data-a="liveVid" data-k="${k}">${ic('play', 'ic-s')} Predvajaj video: ${esc(m.title)}</button></div>` : `<div class="la">${m.words ? m.words.map((w, j) => `<span class="${j <= (m.hi ?? -1) ? 'on' : ''}">${esc(w)}</span>`).join(' ') : esc(m.text)}</div>`).join('') || '<div class="lhint">Kar poveš ti in kar odgovorim jaz, se izpiše tukaj.<br>Lahko me prosiš tudi za sliko ali video.</div>';
+  aimgHydrate(tr); tr.scrollTop = tr.scrollHeight;
+}
+async function liveStart() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast('Ta brskalnik ne omogoča snemanja zvoka.', true);
+  try { LV.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch { return toast('Dovoli dostop do mikrofona v nastavitvah brskalnika.', true); }
+  santaStop(); santaUnlock();
+  Object.assign(LV, { on: true, st: 'listen', items: [], muted: false, chatId: null, floor: .01, speech: false, above: 0, lastLoud: 0 });
+  LV.ctx = new (window.AudioContext || window.webkitAudioContext)(); await LV.ctx.resume?.();
+  const src = LV.ctx.createMediaStreamSource(LV.stream); LV.an = LV.ctx.createAnalyser(); LV.an.fftSize = 1024; src.connect(LV.an); LV.buf = new Float32Array(LV.an.fftSize);
+  const el = document.createElement('div'); el.className = 'live'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pogovor v živo');
+  el.innerHTML = `<div class="ltop"><b>${ic('spark', 'ic-s')} Pogovor v živo</b><span class="mut xs">Ultra AI</span></div><div class="ltr" aria-live="polite"></div>
+    <button class="orbw" data-a="liveTap" aria-label="Prekini ali nadaljuj"><span class="orb"></span><span class="orb2"></span></button><div class="lst"></div>
+    <div class="lctl"><button class="btn btn-s" data-a="liveMute"></button><button class="btn btn-d" data-a="liveEnd">${ic('x')}<span>Končaj</span></button></div>
+    <p class="lpriv">Govor se pretvori v besedilo na strežniku in se ne shrani. Odgovor prebere tvoja naprava.</p>`;
+  document.body.appendChild(el); LV.el = el; liveRender(); liveRec(); liveLoop();
+}
+function liveRec() {
+  if (!LV.on) return; const mt = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+  try { LV.rec = new MediaRecorder(LV.stream, mt ? { mimeType: mt } : {}); } catch { LV.rec = new MediaRecorder(LV.stream); }
+  LV.mt = LV.rec.mimeType || mt || 'audio/webm'; LV.ch = []; LV.rec.ondataavailable = e => e.data.size && LV.ch.push(e.data); LV.rec.start(250); LV.recT = Date.now();
+}
+function liveLoop() {
+  if (!LV.on) return; requestAnimationFrame(liveLoop);
+  LV.an.getFloatTimeDomainData(LV.buf); let s = 0; for (const v of LV.buf) s += v * v; const rms = Math.sqrt(s / LV.buf.length), now = Date.now();
+  LV.el?.style.setProperty('--lv', Math.min(1, rms * 12).toFixed(3));
+  if (LV.st !== 'listen' && LV.st !== 'hear') return;
+  if (LV.muted) return;
+  if (!LV.speech) LV.floor = LV.floor * .995 + Math.min(rms, .05) * .005;
+  const thr = Math.max(.012, LV.floor * 2.8);
+  if (rms > thr) { LV.lastLoud = now; if (!LV.speech) { if (!LV.above) LV.above = now; if (now - LV.above > 140) { LV.speech = true; LV.spStart = now; LV.st = 'hear'; liveRender(); } } }
+  else { LV.above = 0; }
+  if (LV.speech && now - LV.lastLoud > 950) { LV.speech = false; if (now - LV.spStart > 450) return liveSegment(); LV.st = 'listen'; liveRender(); }
+  if (!LV.speech && now - LV.recT > 9000) { try { LV.rec.onstop = null; LV.rec.stop(); } catch { } liveRec(); }
+}
+function liveSegment() {
+  LV.st = 'think'; liveRender();
+  LV.rec.onstop = async () => {
+    const blob = new Blob(LV.ch, { type: LV.mt.split(';')[0] });
+    try {
+      const b64 = await new Promise((r, j) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.onerror = j; fr.readAsDataURL(blob); });
+      const { text } = await api('/ai/stt', { audio: b64 });
+      if (!LV.on) return;
+      if (!text || text.length < 2 || JUNK.test(text.trim())) { LV.st = 'listen'; liveRender(); return liveRec(); }
+      LV.items.push({ role: 'user', text }); liveRender();
+      await liveAnswer(text);
+    } catch (e) { if (!LV.on) return; LV.items.push({ role: 'ai', text: '⚠ ' + e.message }); LV.st = 'listen'; liveRender(); liveRec(); }
+  };
+  try { LV.rec.stop(); } catch { LV.st = 'listen'; liveRec(); }
+}
+async function liveAnswer(text) {
+  const route = ultraRoute(text);
+  let say = '', item;
+  if (route === 'image' || route === 'video') {
+    LV.items.push({ role: 'ai', text: route === 'video' ? 'Pripravljam video razlago … to traja do pol minute.' : 'Rišem sliko …' }); liveRender();
+    sayText(route === 'video' ? 'Pripravljam video razlago.' : 'Rišem sliko.');
+    const r = await api(route === 'video' ? '/ai/video' : '/ai/image', { message: text, chatId: LV.chatId, live: true }); LV.chatId = r.chatId;
+    const o = JSON.parse(r.reply); LV.items.pop();
+    item = route === 'video' ? { role: 'ai', kind: 'video', title: o.title, o } : { role: 'ai', kind: 'image', img: o.img, text: 'Tukaj je slika.' };
+    say = route === 'video' ? `Video je pripravljen: ${o.title}. Tapni gumb, da ga predvajam.` : 'Tukaj je slika. Si želiš, da ti jo razložim?';
+  } else {
+    const r = await api('/ai/ask', { mode: 'live', message: text, chatId: LV.chatId }); LV.chatId = r.chatId;
+    say = speechText(r.reply); item = { role: 'ai', text: say };
+  }
+  if (!LV.on) return;
+  if (item.kind !== 'image' && item.kind !== 'video') { item.words = say.split(' '); item.hi = -1; }
+  LV.items.push(item); LV.st = 'speak'; liveRender();
+  const starts = []; let c = 0; (item.words || []).forEach(w => { starts.push(c); c += w.length + 1; });
+  const fin = () => { if (!LV.on || LV.st !== 'speak') return; if (item.words) item.hi = item.words.length; LV.st = LV.muted ? 'mute' : 'listen'; liveRender(); liveRec(); };
+  const ok = sayText(say, { onend: fin, onword: ci => { if (!item.words) return; let k = 0; while (k + 1 < starts.length && starts[k + 1] <= ci) k++; item.hi = k; const sp = LV.el?.querySelectorAll('.ltr .la:last-child span'); sp?.forEach((x, j) => x.classList.toggle('on', j <= k)); } });
+  if (!ok && !LV.warned) { LV.warned = true; toast('Na tej napravi ni slovenskega glasu – odgovori so samo napisani.', true); }
+}
+function liveTap() {
+  if (LV.st === 'speak') { try { speechSynthesis.cancel(); } catch { } LV.st = 'listen'; liveRender(); liveRec(); }
+}
+function liveEnd() {
+  LV.on = false; try { speechSynthesis.cancel(); } catch { } try { LV.rec && (LV.rec.onstop = null, LV.rec.stop()); } catch { }
+  LV.stream?.getTracks().forEach(t => t.stop()); LV.ctx?.close?.(); LV.el?.remove(); LV.el = null;
+  if (LV.chatId) ACT.aiOpen({ id: LV.chatId }); else render();
+}
 
 // ============================================================ PRAZNIKI (29. 11. – 6. 1.)
 const festSeason = (d = new Date()) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 || (m === 11 && day >= 29) || (m === 1 && day <= 6); };
@@ -1806,6 +1995,7 @@ function userForm(id) {
   <div class="row"><div class="field grow"><label class="lbl" for="uf_c">AI krediti / mesec</label><input id="uf_c" type="number" min="0" class="inp" placeholder="po paketu" value="${u.credits ?? ''}"></div><div class="field grow"><label class="lbl" for="uf_m">Največ zvezkov</label><input id="uf_m" type="number" min="0" class="inp" placeholder="po paketu" value="${u.max_nb ?? ''}"></div></div>
   <p class="hint" style="margin:-6px 0 12px">Prazno = kot določa paket. 1 kredit = 1 vprašanje ali naloga za AI.</p>
   <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="uf_mu" ${u.ai_music ? 'checked' : ''}><span>Glasbeni AI <span class="beta">DEMO</span> <span class="mut xs">(notni zapisi)</span></span></label>
+  ${id && u.has_pw ? `<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="uf_ul" ${u.ai_ultra ? 'checked' : ''}><span>Ultra AI <span class="beta" style="background:linear-gradient(90deg,#7c3aed,#db2777)">ZASEBNO</span> <span class="mut xs">(slike, video, pogovor v živo – samo en račun)</span></span></label>` : ''}
   <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="uf_vo" ${u.ai_voice ? 'checked' : ''}><span>Zvočno učenje – Božiček 🎅 <span class="mut xs">(AI odgovarja na glas; samo do 31. 12.)</span></span></label>
   ${id && u.has_pw ? `<div class="field"><label class="lbl" for="uf_p">Ponastavi geslo (neobvezno)</label><input id="uf_p" class="inp" autocomplete="off" placeholder="vsaj 8 znakov"><p class="hint">Uporabnik ga bo moral ob prvi prijavi zamenjati.</p></div>` : ''}
   <div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="userSave" data-id="${id || ''}">${id ? 'Shrani' : se.used >= se.limit ? 'Dodaj v čakalno vrsto' : 'Pošlji povabilo'}</button></div>`);
@@ -1971,6 +2161,12 @@ const ACT = {
   makePdf,
   aiFor: d => { S.ai = { nid: d.id, mode: 'chat', chat: null, msgs: [], busy: false, web: S.ai.web }; go('ai'); },
   async aiConsent() { if (!$('ai_ok').checked) return toast('Za vklop potrdi, da razumeš pogoje.', true); try { U = (await api('/me/settings', { aiConsent: true })).user; render(); } catch (e) { toast(e.message, true); } },
+  ultraTool: d => { S.ai.tool = d.t; render(); setTimeout(() => $('ai_q')?.focus(), 30); },
+  liveStart: () => liveStart(), liveEnd: () => liveEnd(), liveTap: () => liveTap(),
+  liveMute: () => { LV.muted = !LV.muted; if (LV.st === 'listen' || LV.st === 'hear' || LV.st === 'mute') LV.st = LV.muted ? 'mute' : 'listen'; LV.speech = false; liveRender(); },
+  liveVid: d => { const m = LV.items[+d.k]; if (!m?.o) return; S.ai.msgs.push({ role: 'assistant', content: JSON.stringify(m.o) }); vidOpen(S.ai.msgs.length - 1); S.ai.msgs.pop(); },
+  vidPlay: d => vidOpen(+d.i), vidClose: () => vidClose(), vidPause: () => vidPause(), vidStep: d => { if (!VPL.el) return; VPL.paused = false; VPL.el.querySelector('.vpause').classList.add('hide'); vidScene(VPL.i + +d.n); }, vidDl: () => vidExport(),
+  aimgDl: d => aimgDownload(d.id), aimgZoom: async d => { const u = await aimgLoad(d.id); modal(`<img src="${u}" alt="" style="width:100%;border-radius:18px;display:block"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-s" data-a="aimgDl" data-id="${esc(d.id)}">${ic('dl', 'ic-s')} Prenesi</button><button class="btn btn-p" data-a="closeModal">Zapri</button></div>`); },
   santaSay: d => santaSay(+d.i), santaVoice: () => { S.ai.voice = S.ai.voice === false; if (!S.ai.voice) santaStop(); try { localStorage.setItem('dn2_santa_voice', S.ai.voice ? '1' : '0'); } catch { } render(); },
   aiMode: d => { santaStop(); S.ai.mode = d.m; S.ai.chat = null; S.ai.msgs = []; render(); }, aiNew: () => { closeModal(); S.ai.chat = null; S.ai.msgs = []; render(); setTimeout(() => $('ai_q')?.focus(), 50); },
   aiRun: () => aiAsk(S.ai.mode, $('ai_q')?.value.trim() || undefined), aiOcr,
@@ -1982,7 +2178,7 @@ const ACT = {
     modal(`${sheetHead('Pogovori', 'Tvoji pogovori z AI. Izbrišeš jih lahko kadarkoli.')}<button class="btn btn-p btn-w" data-a="aiNew" style="margin-bottom:12px">${ic('newc', 'ic-s')} Nov pogovor</button>
     ${ch.length ? `<div class="card list">${ch.map(c => { const nn = c.nid ? nbAny(c.nid) : null; return `<div class="it"><button class="grow" style="text-align:left" data-a="aiOpen" data-id="${c.id}"><b class="sm">${esc(c.title)}</b><div class="mut xs">${nn ? esc(nn.name) : c.nid ? 'Zvezek ni več na voljo' : 'Splošni pogovor'} · ${fmtT(c.upd)}</div></button><button class="btn btn-s btn-i" data-a="aiDel" data-id="${c.id}" aria-label="Izbriši">${ic('trash', 'ic-s')}</button></div>`; }).join('')}</div>` : '<div class="card empty sm">Še nimaš pogovorov.</div>'}`);
   },
-  async aiOpen(d) { closeModal(); try { const r = await api('/ai/chat?id=' + d.id); S.ai = { nid: r.chat.nid || 'general', mode: r.chat.mode, chat: r.chat.id, msgs: r.msgs, busy: false, web: S.ai.web }; render(); } catch (e) { toast(e.message, true); } },
+  async aiOpen(d) { closeModal(); try { const r = await api('/ai/chat?id=' + d.id); S.ai = { nid: r.chat.nid || 'general', mode: r.chat.mode === 'live' ? 'ultra' : r.chat.mode, chat: r.chat.id, voice: S.ai.voice, msgs: r.msgs, busy: false, web: S.ai.web }; render(); } catch (e) { toast(e.message, true); } },
   aiDel: d => confirmBox('Izbrišem ta pogovor?', async () => { await api('/ai/chat/delete', { id: d.id }); D.chats = D.chats.filter(c => c.id !== d.id); if (S.ai.chat === d.id) { S.ai.chat = null; S.ai.msgs = []; } render(); }, 'Izbriši'),
   flip: (d, el) => el.classList.toggle('flip'),
   fcNext: d => { const st = FCS[d.i]; st.i++; if (d.k === '1') st.ok++; render(); },
@@ -2007,7 +2203,7 @@ const ACT = {
   async itDel(d) { await api('/item/delete', { id: d.id }); closeModal(); D.items = D.items.filter(x => x.id !== d.id); render(); },
   // admin
   userForm: d => userForm(d.id), msgForm: d => msgForm(d.id),
-  async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked, aiVoice: $('uf_vo').checked }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
+  async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked, aiVoice: $('uf_vo').checked, aiUltra: $('uf_ul') ? $('uf_ul').checked : undefined }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
   ufPlan: d => { UF.plan = d.p; document.querySelectorAll('#uf_pl button').forEach(b => b.classList.toggle('on', b.dataset.p === d.p)); },
   uMenu: d => uMenu(d.id),
   async uState(d) {
