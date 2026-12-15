@@ -2,7 +2,7 @@
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
 const SITE = '../';
-const VER = '2.5.0';
+const VER = '3.0.0';
 
 // ============================================================ ikone
 const P = {
@@ -45,7 +45,7 @@ const P = {
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   chev: '<path d="m6 9 6 6 6-6"/>', up: '<path d="M12 19V5M5 12l7-7 7 7"/>', menu: '<path d="M4 7h16M4 12h10M4 17h16"/>', newc: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/>', mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>', globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', rot: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2"/>', play: '<path d="m6 4 14 8-14 8z"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>', more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
+  cap: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>', db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>', more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
 };
 const ic = (n, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
 
@@ -281,7 +281,7 @@ const gChip = (g, big) => `<span class="gc ${gcat(g.gtype)}${big ? ' big' : ''}"
 
 // ============================================================ OKVIR
 const NAV = [['home', 'Domov', 'home'], ['sched', 'Urnik', 'cal'], ['nbs', 'Zvezki', 'book'], ['ai', 'Uči se', 'spark'], ['grades', 'Ocene', 'star']];
-const NAV_A = [['admin', 'Uporabniki', 'users'], ['astat', 'Statistika', 'chart'], ['amsg', 'Sporočila', 'send'], ['asys', 'Sistem', 'db']];
+const NAV_A = [['admin', 'Uporabniki', 'users'], ['ains', 'Inštruktorji', 'cap'], ['astat', 'Statistika', 'chart'], ['amsg', 'Sporočila', 'send'], ['asys', 'Sistem', 'db']];
 function shell(inner) {
   const items = U.role === 'admin' ? NAV_A : NAV.filter(([v]) => (v !== 'sched' || hasTT()) && (v === 'ai' || hasNB())), act = { nb: 'nbs', shared: 'nbs', set: 'set', focus: 'ai', grade: 'grades' }[S.view] || S.view;
   const un = (D.inbox || []).filter(m => !m.read).length;
@@ -298,7 +298,7 @@ let LASTVIEW = null;
 function render() {
   if (!U || gate()) return;
   if (U.role === 'user') { if (!hasNB() && !['ai', 'set'].includes(S.view)) S.view = 'ai'; if (!hasTT() && S.view === 'sched') S.view = 'home'; }
-  const V = U.role === 'admin' ? { admin: vAdmin, astat: vAdminStat, amsg: vAdminMsg, asys: vAdminSys, set: vSet } : { home: vHome, sched: vSched, nbs: vNbs, nb: vNb, shared: vShared, ai: vAi, grades: vGrades, grade: vGrade, set: vSet, search: vSearch, focus: vFocus };
+  const V = U.role === 'admin' ? { admin: vAdmin, ains: vAdminIns, astat: vAdminStat, amsg: vAdminMsg, asys: vAdminSys, set: vSet } : { home: vHome, sched: vSched, nbs: vNbs, nb: vNb, shared: vShared, ai: vAi, grades: vGrades, grade: vGrade, set: vSet, search: vSearch, focus: vFocus };
   const f = V[S.view] || V[U.role === 'admin' ? 'admin' : 'home'];
   const ae = document.activeElement, keep = ae && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
   $('app').innerHTML = shell(f()); LASTVIEW = S.view; hydrate(); tick(); focusTick();
@@ -1956,7 +1956,7 @@ function itemForm(id) {
 }
 
 // ============================================================ ADMINISTRATOR
-async function loadAdmin() { const [u, s, st, m, us] = await Promise.all([api('/admin/users'), api('/admin/sent'), api('/admin/stats'), api('/admin/maint'), api('/admin/usage?days=' + (A.usage?.days || 30)).catch(() => null)]); A.users = u.users; A.seats = u.seats; A.plans = u.plans; A.sent = s.sent; A.stats = st; A.maint = m; A.usage = us; }
+async function loadAdmin() { const [u, s, st, m, us, ins] = await Promise.all([api('/admin/users'), api('/admin/sent'), api('/admin/stats'), api('/admin/maint'), api('/admin/usage?days=' + (A.usage?.days || 30)).catch(() => null), api('/admin/ins').catch(() => ({ ins: [], url: '' }))]); A.insL = ins.ins || []; A.insUrl = ins.url || ''; A.users = u.users; A.seats = u.seats; A.plans = u.plans; A.sent = s.sent; A.stats = st; A.maint = m; A.usage = us; }
 const mb = b => (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
 const since = t => { if (!t) return 'nikoli'; const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? 'danes' : d === 1 ? 'včeraj' : `pred ${d} dnevi`; };
 function vAdmin() {
@@ -2001,6 +2001,24 @@ function userForm(id) {
   <div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="userSave" data-id="${id || ''}">${id ? 'Shrani' : se.used >= se.limit ? 'Dodaj v čakalno vrsto' : 'Pošlji povabilo'}</button></div>`);
 }
 let UF = {};
+function vAdminIns() {
+  const l = (A.insL || []), act = l.filter(x => x.status !== 'invited'), inv = l.filter(x => x.status === 'invited');
+  const row = x => `<div class="it" style="flex-wrap:wrap"><span class="si md" style="--h:245;--s:75%">${ic('cap')}</span><div class="grow" style="min-width:180px"><b>${esc(x.name)}</b> ${x.username ? `<span class="mut sm">@${esc(x.username)}</span>` : ''}<div class="mut xs">${esc(x.email)}</div>
+    <div class="row-w" style="gap:5px;margin-top:5px">${x.status === 'invited' ? `<span class="pill o">povabljen${x.invite_exp ? ' · velja do ' + fmtT(x.invite_exp) : ''}</span>` : x.status === 'onboard' ? '<span class="pill o">še ni potrdil pogojev</span>' : '<span class="pill g">aktiven</span>'}${x.status !== 'invited' ? `<span class="pill">${x.studs} instruirancev</span><span class="pill">${x.done30} ur v 30 dneh</span><span class="pill">${x.planned} napovedanih</span><span class="pill">aktiven ${since(x.last_active)}</span>` : ''}</div></div>
+    <div class="row" style="gap:6px">${x.status === 'invited' ? `<button class="btn btn-s btn-sm" data-a="insInvite" data-id="${x.id}">Pošlji znova</button>` : `<button class="btn btn-s btn-i" data-a="userLogout" data-id="${x.id}" title="Odjavi z vseh naprav">${ic('out', 'ic-s')}</button>`}<button class="btn btn-s btn-i" data-a="insForm" data-id="${x.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${x.id}" title="Izbriši">${ic('trash', 'ic-s')}</button></div></div>`;
+  return `<div class="row" style="margin:6px 0 10px"><div class="h1 grow">Inštruktorji</div><button class="btn btn-p btn-sm" data-a="insForm">${ic('plus', 'ic-s')} Dodaj</button></div>
+  <div class="card pad insapp"><img src="../instruktor/Logo.png" alt=""><div class="grow"><b>DigitNotes Inštruktor</b><div class="mut xs">Ločena aplikacija za evidenco inštrukcij. Inštruktor dobi povabilo po e-pošti in se prijavi samo v Inštruktor.</div>${A.insUrl ? `<a class="xs" href="${esc(A.insUrl)}" target="_blank" rel="noopener">${esc(A.insUrl.replace(/^https?:\/\//, ''))}</a>` : ''}</div></div>
+  ${inv.length ? `<h2 class="h2">${ic('send')} Povabljeni (${inv.length})</h2><div class="card list">${inv.map(row).join('')}</div>` : ''}
+  <h2 class="h2">${ic('cap')} Inštruktorji (${act.length})</h2>${act.length ? `<div class="card list">${act.map(row).join('')}</div>` : '<div class="card empty">Še ni inštruktorjev. Dodaj prvega – po e-pošti dobi povabilo (velja 72 ur).</div>'}
+  <div class="notice b sm" style="margin:14px 0">${ic('shield')}<div>Administrator vidi samo število instruirancev in ur – <b>ne</b> imen instruirancev, snovi in opomb. Za te podatke je upravljavec inštruktor.</div></div>`;
+}
+function insForm(id) {
+  const x = id ? (A.insL || []).find(y => y.id === id) : {};
+  modal(`${sheetHead(id ? 'Uredi inštruktorja' : 'Nov inštruktor', id ? '' : 'Po e-pošti dobi povabilo v aplikacijo DigitNotes Inštruktor in si sam izbere uporabniško ime in geslo.')}
+  <div class="field"><label class="lbl" for="if_n">Ime in priimek</label><input id="if_n" class="inp" value="${esc(x.name || '')}" autofocus></div>
+  <div class="field"><label class="lbl" for="if_e">E-pošta</label><input id="if_e" type="email" class="inp" value="${esc(x.email || '')}"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn btn-s" data-a="closeModal">Prekliči</button><button class="btn btn-p" data-a="insSave" data-id="${id || ''}">${id ? 'Shrani' : 'Pošlji povabilo'}</button></div>`);
+}
 function vAdminMsg() {
   return `<div class="row" style="margin:6px 0 14px"><div class="h1 grow">Sporočila</div><button class="btn btn-p btn-sm" data-a="msgForm">${ic('send', 'ic-s')} Novo</button></div>
   ${A.sent.length ? `<div class="card list">${A.sent.map(m => { const to = JSON.parse(m.to_json || '[]'); return `<div class="it" style="align-items:flex-start"><div class="grow"><b>${esc(m.title)}</b>${m.email ? ' <span class="pill">✉ e-pošta</span>' : ''}<p class="sm" style="white-space:pre-wrap;margin:4px 0">${esc(m.text)}</p><div class="mut xs">${fmtT(m.t)} · ${m.all_users ? 'vsi uporabniki' : to.map(id => A.users.find(u => u.id === id)?.name || '(izbrisan)').join(', ')}</div></div><button class="btn btn-d btn-i" data-a="delSent" data-id="${m.id}" title="Umakni">${ic('trash', 'ic-s')}</button></div>`; }).join('')}</div>` : '<div class="card empty">Še ni poslanih sporočil.</div>'}`;
@@ -2204,6 +2222,9 @@ const ACT = {
   // admin
   userForm: d => userForm(d.id), msgForm: d => msgForm(d.id),
   async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked, aiVoice: $('uf_vo').checked, aiUltra: $('uf_ul') ? $('uf_ul').checked : undefined }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
+  insForm: d => insForm(d.id),
+  async insSave(d) { try { await api('/admin/ins/save', { id: d.id || undefined, name: $('if_n').value.trim(), email: $('if_e').value.trim() }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Shranjeno.' : 'Povabilo v Inštruktor je poslano (velja 72 ur).'); } catch (e) { toast(e.message, true); } },
+  async insInvite(d) { try { await api('/admin/ins/invite', { id: d.id }); await loadAdmin(); render(); toast('Povabilo je poslano znova.'); } catch (e) { toast(e.message, true); } },
   ufPlan: d => { UF.plan = d.p; document.querySelectorAll('#uf_pl button').forEach(b => b.classList.toggle('on', b.dataset.p === d.p)); },
   uMenu: d => uMenu(d.id),
   async uState(d) {

@@ -637,3 +637,4 @@ mark{background:rgba(250,204,21,.4);color:inherit;border-radius:4px;padding:0 2p
 @media(prefers-reduced-motion:reduce){.vimg.on,.orb2,.ultrah .uorb{animation:none}}
 .livebtn{white-space:nowrap;flex:none}
 .utools{flex-wrap:nowrap}.utools .tog{flex:none}.utools .tog span{display:none}
+.insapp{display:flex;align-items:center;gap:14px;margin-bottom:6px}.insapp img{width:52px;height:52px;border-radius:15px;box-shadow:0 6px 16px -6px rgba(79,70,229,.7)}
