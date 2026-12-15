@@ -1,7 +1,7 @@
 /* DigitNotes Inštruktor 3.0 – evidenca inštrukcij (brez zunanjih knjižnic) */
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
-const VER = '3.2.0';
+const VER = '3.2.1';
 
 // ============================================================ ikone
 const P = {
@@ -304,7 +304,7 @@ function openLesson(id) {
     <div class="row" style="margin-top:10px;gap:8px"><button class="btn btn-s grow" data-a="planForm" data-id="${l.id}">${ic('cal', 'ic-s')} Prestavi</button>${l.status !== 'cancel' ? `<button class="btn btn-s grow cbtn" data-a="leCancel">${ic('ban', 'ic-s')} Odpovej</button>` : `<button class="btn btn-s grow" data-a="leRestore">Obnovi</button>`}<button class="btn btn-d btn-i" data-a="leDel" aria-label="Izbriši">${ic('trash', 'ic-s')}</button></div>`);
 }
 const PRES_IC = { null: 'check', 1: 'check', 0: 'x', 2: 'clock' };
-const presLegend = kind => `<div class="pleg"><span><i style="background:#1a8a1a">${ic('check')}</i>prisoten</span><span><i style="background:#c42b1c">${ic('x')}</i>odsoten</span>${kind === 'group' ? `<span><i style="background:#d4a000">${ic('clock')}</i>zamuda – nastavi pri ikoni ure</span>` : ''}</div>`;
+const presLegend = kind => `<div class="pleg"><span><i style="background:#2e9d4c">${ic('check')}</i>prisoten</span><span><i style="background:#d93a26">${ic('x')}</i>odsoten</span>${kind === 'group' ? `<span><i style="background:#f2a20c">${ic('clock')}</i>zamuda – nastavi pri ikoni ure</span>` : ''}</div>`;
 function lateTxt(s) {
   const late = toMin(s.a) - toMin(LE.start), early = toMin(LE.end) - toMin(s.d), t = [];
   if (late > 0) t.push(`zamuda ${late} min`); if (early > 0) t.push(`odšel ${early} min prej`); return t.join(' · ');
