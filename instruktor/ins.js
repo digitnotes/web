@@ -1,7 +1,7 @@
 /* DigitNotes Inštruktor 3.0 – evidenca inštrukcij (brez zunanjih knjižnic) */
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
-const VER = '3.1.0';
+const VER = '3.2.0';
 
 // ============================================================ ikone
 const P = {
@@ -88,11 +88,11 @@ const lessOf = id => D.lessons.find(l => l.id === id);
 const lDur = l => Math.max(0, toMin(l.end) - toMin(l.start));
 // barva ure: zelena = vpisana, modra = odpovedana, rumena = danes napovedana in nevpisana, rdeča = pretekla in nevpisana
 function lst(l) {
-  if (l.status === 'done') return 'g'; if (l.status === 'cancel') return 'b';
+  if (l.status === 'done') return 'g'; if (l.status === 'cancel') return 'b'; if (l.status === 'draft') return 'd';
   const t = today(); if (l.date < t || (l.date === t && toMin(l.end) <= nowMin())) return 'r';
   return l.date === t ? 'y' : 'n';
 }
-const LST_T = { g: 'Vpisana', b: 'Odpovedana', y: 'Danes · nevpisana', r: 'Ni vpisana', n: 'Napovedana' };
+const LST_T = { g: 'Vpisana', b: 'Odpovedana', y: 'Danes · nevpisana', r: 'Ni vpisana', n: 'Napovedana', d: 'Osnutek' };
 const who = l => l.studs.length === 1 ? l.studs[0].name : pl(l.studs.length, 'instruiranec', 'instruiranca', 'instruiranci', 'instruirancev');
 
 async function boot() {
@@ -194,7 +194,7 @@ const FORMS = {
 // ============================================================ OGRODJE
 const NAV = [['home', 'Domov', 'home'], ['log', 'Dnevnik', 'log'], ['cal', 'Koledar', 'cal'], ['studs', 'Instruiranci', 'users'], ['set', 'Nastavitve', 'gear']];
 function shell(inner) {
-  const act = { stud: 'studs' }[S.view] || S.view, red = D.lessons.filter(l => lst(l) === 'r').length;
+  const act = { stud: 'studs' }[S.view] || S.view, red = D.lessons.filter(l => lst(l) === 'r' || lst(l) === 'd').length;
   return `<div class="app ins"><header class="top" id="top"><div class="topin">
     <a class="brand" href="#" data-a="go" data-v="home"><img src="Logo.png" alt="">DigitNotes <span class="ins-t">Inštruktor</span></a><span style="flex:1"></span>
     <button class="topbtn" data-a="planForm" aria-label="Napovej uro">${ic('plus')}</button></div></header>
@@ -224,8 +224,8 @@ function lessonRow(l, showDate) {
 }
 function vHome() {
   const t = today(), td = lessOn(t).filter(l => l.status !== 'cancel'), now = nowMin();
-  const done = td.filter(l => l.status === 'done').length, todo = td.filter(l => l.status === 'plan').length;
-  const nx = td.find(l => l.status === 'plan' && toMin(l.end) > now), red = D.lessons.filter(l => lst(l) === 'r');
+  const done = td.filter(l => l.status === 'done').length, todo = td.filter(l => l.status === 'plan' || l.status === 'draft').length, drafts = D.lessons.filter(l => l.status === 'draft').length;
+  const nx = td.find(l => l.status === 'plan' && toMin(l.end) > now), red = D.lessons.filter(l => lst(l) === 'r' || lst(l) === 'd');
   const wk = monOf(t), week = D.lessons.filter(l => l.date >= wk && l.date <= addD(wk, 6) && l.status !== 'cancel');
   const wMin = week.reduce((a, l) => a + lDur(l), 0), act = D.students.filter(s => !s.archived).length;
   const h = new Date().getHours(), greet = h < 10 ? 'Dobro jutro' : h < 18 ? 'Dober dan' : 'Dober večer';
@@ -236,7 +236,7 @@ function vHome() {
     <div class="ih-s">${td.length ? `${done} vpisanih · ${todo} napovedanih` : av.some(b => b.t !== 'busy') ? 'Ni napovedanih ur – imaš prost termin.' : 'Danes ni napovedanih inštrukcij.'}</div></div>
     <div class="ih-r">${(() => { const tot = td.length || 1, p = done / tot, C = 2 * Math.PI * 34; return `<svg viewBox="0 0 80 80" class="iring"><circle cx="40" cy="40" r="34" stroke="rgba(255,255,255,.22)"/><circle cx="40" cy="40" r="34" stroke="#fde68a" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><b>${td.length ? Math.round(p * 100) + '%' : '–'}</b>`; })()}</div>
     ${nx ? `<button class="ih-next" data-a="openLesson" data-id="${nx.id}">${ic('clock', 'ic-s')}<span class="grow"><b>${toMin(nx.start) <= now ? 'Poteka zdaj' : 'Naslednja'} · ${nx.start}–${nx.end}</b><small>${esc(who(nx))}${nx.subject ? ' · ' + esc(nx.subject) : ''}${toMin(nx.start) > now ? ` · čez ${hrs(toMin(nx.start) - now)}` : ''}</small></span>${ic('r', 'ic-s')}</button>` : ''}</div>
-  ${red.length ? `<button class="notice r" style="width:100%;text-align:left;margin-top:12px" data-a="logFilter" data-f="todo">${ic('alert')}<div class="grow"><b>${red.length === 1 ? '1 ura ni vpisana' : `${red.length} ${red.length === 2 ? 'uri nista vpisani' : red.length < 5 ? 'ure niso vpisane' : 'ur ni vpisanih'}`}</b><br><span class="sm">Tapni in vpiši snov ter prisotnost.</span></div>${ic('r', 'ic-s')}</button>` : ''}
+  ${red.length ? `<button class="notice r" style="width:100%;text-align:left;margin-top:12px" data-a="logFilter" data-f="todo">${ic('alert')}<div class="grow"><b>Za vpis: ${nUr(red.length)}</b><br><span class="sm">${drafts ? `${drafts} ${drafts === 1 ? 'osnutek' : 'osnutkov'} in nevpisane ure – ` : ''}tapni in dokončaj vpis.</span></div>${ic('r', 'ic-s')}</button>` : ''}
   <div class="istats"><div class="card pad"><div class="mut xs">Ta teden</div><b>${nUr(week.length)}</b><small>${hrs(wMin)}</small></div><div class="card pad"><div class="mut xs">Instruiranci</div><b>${act}</b><small>aktivnih</small></div><div class="card pad"><div class="mut xs">Ta mesec</div><b>${D.lessons.filter(l => l.date.slice(0, 7) === t.slice(0, 7) && l.status === 'done').length}</b><small>vpisanih ur</small></div></div>
   <div class="quick iq"><button data-a="planForm">${tile('plus', 245)}Napovej uro</button><button data-a="availForm" data-d="${t}">${tile('cal', 160)}Razpoložljivost</button><button data-a="studForm">${tile('user', 290)}Instruiranec</button><button data-a="go" data-v="log">${tile('log', 30)}Dnevnik</button></div>
   <h2 class="h2">${ic('cal')} Današnji koledar <button class="btn btn-s btn-sm r" data-a="calDay" data-d="${t}">Odpri</button></h2>
@@ -247,17 +247,37 @@ const tile = (icon, h) => `<span class="si" style="--h:${h};--s:70%" aria-hidden
 
 // ============================================================ DNEVNIK
 function vLog() {
+  return `<div class="row" style="margin:6px 0 10px"><div class="h1 grow">Dnevnik</div><div class="seg vsw"><button class="${S.logMode !== 'list' ? 'on' : ''}" data-a="logMode" data-m="grid">${ic('cal', 'ic-s')} Urnik</button><button class="${S.logMode === 'list' ? 'on' : ''}" data-a="logMode" data-m="list">${ic('log', 'ic-s')} Seznam</button></div></div>
+  ${S.logMode === 'list' ? logList() : logGrid()}`;
+}
+// barve predmetov kot v šolskem urniku
+const subjHue = n => { let h = 0; for (const c of String(n || '')) h = (h * 33 + c.charCodeAt(0)) >>> 0; return [200, 140, 30, 280, 350, 90, 230, 170, 50, 310][h % 10]; };
+const subjAb = n => (String(n || 'INŠ').replace(/[^A-Za-zČŠŽčšž ]/g, '').trim().slice(0, 3) || 'INŠ').toUpperCase();
+const ST_IC = { g: 'check', b: 'ban', y: 'clock', r: 'alert', n: '', d: 'edit' };
+function logGrid() {
+  const t = today(), mon = S.lwk || monOf(t), days = Array.from({ length: 7 }, (_, i) => addD(mon, i));
+  const wl = D.lessons.filter(l => l.date >= mon && l.date <= addD(mon, 6));
+  const show = days.filter((d, i) => i < 5 || wl.some(l => l.date === d));
+  let a = 14 * 60, b = 18 * 60; wl.forEach(l => { a = Math.min(a, toMin(l.start)); b = Math.max(b, toMin(l.end)); });
+  a = Math.floor(a / 60) * 60; b = Math.ceil(b / 60) * 60; const PXG = 1.25, H = (b - a) * PXG;
+  let hours = ''; for (let m = a; m <= b; m += 60) hours += `<div class="ghr" style="top:${(m - a) * PXG}px"><span>${hm(m)}</span></div>`;
+  const cnt = k => D.lessons.filter(x => x.date <= t && lst(x) === k).length, todo = cnt('r') + cnt('y') + D.lessons.filter(x => x.status === 'draft').length;
+  return `<div class="wkbar"><button class="btn btn-s btn-i" data-a="logWeek" data-n="-7" aria-label="Prejšnji teden">${ic('l')}</button><div class="grow" style="text-align:center"><b>${fmtS(mon)} – ${fmtS(addD(mon, 6))}</b><div class="mut xs">${nUr(wl.filter(l => l.status !== 'cancel').length)} · ${wl.filter(l => l.status === 'done').length} vpisanih</div></div>${mon !== monOf(t) ? `<button class="btn btn-s btn-sm" data-a="logWeek" data-n="0">Danes</button>` : ''}<button class="btn btn-s btn-i" data-a="logWeek" data-n="7" aria-label="Naslednji teden">${ic('r')}</button></div>
+  ${todo ? `<button class="notice r" style="width:100%;text-align:left;margin-bottom:10px" data-a="logTodo">${ic('alert')}<div class="grow sm"><b>Za vpis: ${todo}</b> – nevpisane ure in osnutki. Tapni za seznam.</div></button>` : ''}
+  <div class="tt card" style="--n:${show.length}"><div class="tth"><div></div>${show.map(d => `<div class="${d === t ? 'td' : ''}"><small>${DAYS_S[wdOf(d)]}</small><b>${+d.slice(8)}.${+d.slice(5, 7)}.</b></div>`).join('')}</div>
+    <div class="ttb" style="height:${H + 6}px"><div class="ttt">${hours}</div>${show.map(d => `<div class="ttc ${d === t ? 'td' : ''}" data-a="ttTap" data-d="${d}">${d === t && nowMin() >= a && nowMin() <= b ? `<div class="gnow" style="top:${(nowMin() - a) * PXG}px"></div>` : ''}${lessOn(d).map(l => { const c = lst(l), h = Math.max(34, lDur(l) * PXG); return `<button class="gl c-${c} k-${l.status}" style="top:${(toMin(l.start) - a) * PXG}px;height:${h - 2}px;--sh:${subjHue(l.subject)}" data-a="openLesson" data-id="${l.id}" title="${esc(`${l.start}–${l.end} ${l.subject || ''} · ${who(l)}`)}"><b>${esc(subjAb(l.subject))}</b><small>${l.start}</small>${h > 50 ? `<small class="gw">${esc(l.studs.length === 1 ? initials(l.studs[0].name) : l.studs.length + '×')}</small>` : ''}${ST_IC[c] ? `<i class="gst">${ic(ST_IC[c])}</i>` : ''}</button>`; }).join('')}</div>`).join('')}</div></div>
+  <div class="legend" style="margin-top:10px"><span class="c-y">danes</span><span class="c-r">nevpisana</span><span class="c-d">osnutek</span><span class="c-g">vpisana</span><span class="c-b">odpovedana</span></div>
+  <p class="hint" style="margin:4px 4px 0">Tapni uro za vpis. Tapni prazno polje, da tja napoveš novo uro.</p>`;
+}
+function logList() {
   const t = today(), F = S.filter;
-  let l = D.lessons.filter(x => x.date <= t);
-  if (F === 'todo') l = l.filter(x => ['r', 'y'].includes(lst(x))); else if (F === 'done') l = l.filter(x => x.status === 'done'); else if (F === 'cancel') l = l.filter(x => x.status === 'cancel');
+  let l = D.lessons.filter(x => x.date <= t || x.status === 'draft');
+  if (F === 'todo') l = l.filter(x => ['r', 'y', 'd'].includes(lst(x))); else if (F === 'done') l = l.filter(x => x.status === 'done'); else if (F === 'cancel') l = l.filter(x => x.status === 'cancel');
   l.sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
   const by = {}; l.slice(0, 200).forEach(x => (by[x.date] = by[x.date] || []).push(x));
-  const up = D.lessons.filter(x => x.date > t && x.status === 'plan').length;
-  const cnt = k => D.lessons.filter(x => x.date <= t && (k === 'todo' ? ['r', 'y'].includes(lst(x)) : k === 'done' ? x.status === 'done' : x.status === 'cancel')).length;
-  return `<div class="row" style="margin:6px 0 12px"><div class="h1 grow">Dnevnik</div><button class="btn btn-p btn-sm" data-a="planForm" data-d="${t}">${ic('plus', 'ic-s')} Ura</button></div>
-  <div class="row" style="gap:6px;overflow-x:auto;margin-bottom:10px">${[['all', 'Vse'], ['todo', `Nevpisane (${cnt('todo')})`], ['done', 'Vpisane'], ['cancel', 'Odpovedane']].map(([k, n]) => `<button class="btn btn-sm ${F === k ? 'btn-k' : 'btn-s'}" data-a="logFilter" data-f="${k}">${n}</button>`).join('')}</div>
-  <div class="legend"><span class="c-y">danes, nevpisana</span><span class="c-r">pretekla, nevpisana</span><span class="c-g">vpisana</span><span class="c-b">odpovedana</span></div>
-  ${up ? `<button class="card pad row" style="width:100%;margin-bottom:12px" data-a="go" data-v="cal">${ic('cal')}<span class="grow" style="text-align:left"><b>Prihodnje ure: ${up}</b><div class="mut xs">Napovedane ure najdeš v koledarju.</div></span>${ic('r', 'ic-s')}</button>` : ''}
+  const cnt = k => D.lessons.filter(x => (x.date <= t || x.status === 'draft') && (k === 'todo' ? ['r', 'y', 'd'].includes(lst(x)) : k === 'done' ? x.status === 'done' : x.status === 'cancel')).length;
+  return `<div class="row" style="gap:6px;overflow-x:auto;margin-bottom:10px">${[['all', 'Vse'], ['todo', `Za vpis (${cnt('todo')})`], ['done', 'Vpisane'], ['cancel', 'Odpovedane']].map(([k, n]) => `<button class="btn btn-sm ${F === k ? 'btn-k' : 'btn-s'}" data-a="logFilter" data-f="${k}">${n}</button>`).join('')}</div>
+  <div class="legend"><span class="c-y">danes, nevpisana</span><span class="c-r">pretekla, nevpisana</span><span class="c-d">osnutek</span><span class="c-g">vpisana</span><span class="c-b">odpovedana</span></div>
   ${Object.keys(by).length ? Object.entries(by).map(([d, ls]) => `<div class="dayh"><b style="text-transform:capitalize">${d === t ? 'Danes' : d === addD(t, -1) ? 'Včeraj' : fmtD(d)}</b><span class="mut xs">${nUr(ls.length)}</span></div><div class="card list" style="margin-bottom:12px">${ls.sort((a, b) => a.start.localeCompare(b.start)).map(x => lessonRow(x)).join('')}</div>`).join('')
       : `<div class="card empty">${F === 'todo' ? `${tile('check', 150)}<br><b>Vse ure so vpisane.</b>` : `${tile('log', 245)}<br><b>Dnevnik je prazen.</b><p class="sm" style="margin-top:6px">Napovej uro v koledarju – po uri jo tukaj vpišeš.</p>`}</div>`}`;
 }
@@ -268,42 +288,45 @@ function openLesson(id) {
   const l = lessOf(id); if (!l) return;
   const future = l.date > today() || (l.date === today() && toMin(l.start) > nowMin() + 30 && l.status === 'plan');
   if (future) return planForm({ id });
-  LE = { id, kind: l.kind, open: -1, start: l.start, end: l.end, studs: l.studs.map(s => ({ ...s, p: l.status === 'done' ? s.p ?? null : s.p ?? null, a: s.a || l.start, d: s.d || l.end })) };
+  LE = { id, kind: l.kind, open: -1, tOpen: new Set(), nOpen: new Set(), start: l.start, end: l.end, studs: l.studs.map(s => ({ ...s, p: s.p ?? null, a: s.a || l.start, d: s.d || l.end, n: s.n || '' })) };
   const c = lst(l);
   const others = D.students.filter(s => !s.archived && !LE.studs.some(x => x.id === s.id));
   modal(`${sheetHead(`${esc(l.subject || 'Inštrukcija')} · ${l.kind === 'group' ? 'množična ura' : 'solo ura'}`, `<span style="text-transform:capitalize">${fmtD(l.date)}</span> · napovedano ${l.start}–${l.end}${l.room ? ' · ' + esc(l.room) : ''}${l.mode ? ' · ' + esc(l.mode) : ''}`)}
     <div class="lstate c-${c}">${LST_T[c]}</div>
     ${presLegend(l.kind)}
-    ${l.kind === 'solo' ? `<div class="card list" id="le_list">${leRows(l)}</div>
-      <div class="row" style="margin-top:12px"><div class="field grow"><label class="lbl" for="le_s">Začetek</label><input id="le_s" type="time" class="inp" value="${l.status === 'done' ? l.start : l.start}"></div><div class="field grow"><label class="lbl" for="le_e">Konec</label><input id="le_e" type="time" class="inp" value="${l.end}"></div></div>`
-      : `<div class="card list" id="le_list">${leRows(l)}</div>
-      ${others.length ? `<div class="row" style="margin:10px 0 4px"><select id="le_add" class="inp grow"><option value="">+ Dodaj instruiranca …</option>${others.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn btn-s" data-a="leAdd">Dodaj</button></div>` : ''}`}
+    <div class="card list" id="le_list">${leRows(l)}</div>
+    ${l.kind === 'solo' ? `<div class="row" style="margin-top:12px"><div class="field grow"><label class="lbl" for="le_s">Začetek</label><input id="le_s" type="time" class="inp" value="${l.start}"></div><div class="field grow"><label class="lbl" for="le_e">Konec</label><input id="le_e" type="time" class="inp" value="${l.end}"></div></div>`
+      : others.length ? `<div class="row" style="margin:10px 0 4px"><select id="le_add" class="inp grow"><option value="">+ Dodaj instruiranca …</option>${others.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn btn-s" data-a="leAdd">Dodaj</button></div>` : ''}
     <div class="field" style="margin-top:12px"><label class="lbl" for="le_t">Snov</label><textarea id="le_t" class="inp" rows="3" maxlength="3000" placeholder="npr. Kvadratna enačba – razcep, diskriminanta">${esc(l.topic || '')}</textarea></div>
-    <div class="field"><label class="lbl" for="le_n">Opombe (neobvezno)</label><textarea id="le_n" class="inp" rows="2" maxlength="1500" placeholder="npr. za domov: vaje 4–8">${esc(l.note || '')}</textarea></div>
-    <button class="btn btn-p btn-w" data-a="leSave">${ic('check', 'ic-s')} ${l.status === 'done' ? 'Shrani spremembe' : 'Vpiši uro'}</button>
-    <div class="row" style="margin-top:8px;gap:8px"><button class="btn btn-s grow" data-a="planForm" data-id="${l.id}">${ic('edit', 'ic-s')} Prestavi</button>${l.status !== 'cancel' ? `<button class="btn btn-s grow cbtn" data-a="leCancel">${ic('ban', 'ic-s')} Odpovej</button>` : `<button class="btn btn-s grow" data-a="leRestore">Obnovi</button>`}<button class="btn btn-d btn-i" data-a="leDel" aria-label="Izbriši">${ic('trash', 'ic-s')}</button></div>`);
+    <div class="field"><label class="lbl" for="le_n">Opombe k uri (neobvezno)</label><textarea id="le_n" class="inp" rows="2" maxlength="1500" placeholder="npr. za domov: vaje 4–8">${esc(l.note || '')}</textarea></div>
+    <div class="row" style="gap:8px"><button class="btn btn-s grow" data-a="leDraft">${ic('edit', 'ic-s')} Shrani osnutek</button><button class="btn btn-p grow" data-a="leSave">${ic('check', 'ic-s')} ${l.status === 'done' ? 'Shrani' : 'Vpiši uro'}</button></div>
+    <p class="hint" style="margin:6px 2px 0">Osnutek se shrani, a se ne šteje v evidenco, dokler uro ne vpišeš.</p>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn btn-s grow" data-a="planForm" data-id="${l.id}">${ic('cal', 'ic-s')} Prestavi</button>${l.status !== 'cancel' ? `<button class="btn btn-s grow cbtn" data-a="leCancel">${ic('ban', 'ic-s')} Odpovej</button>` : `<button class="btn btn-s grow" data-a="leRestore">Obnovi</button>`}<button class="btn btn-d btn-i" data-a="leDel" aria-label="Izbriši">${ic('trash', 'ic-s')}</button></div>`);
 }
 const PRES_IC = { null: 'check', 1: 'check', 0: 'x', 2: 'clock' };
-const presLegend = kind => `<div class="pleg"><span><i style="background:#16a34a">${ic('check')}</i>prisoten</span><span><i style="background:#dc2626">${ic('x')}</i>odsoten</span>${kind === 'group' ? `<span><i style="background:#eab308">${ic('clock')}</i>zamuda (samodejno, ko popraviš čas)</span>` : ''}</div>`;
+const presLegend = kind => `<div class="pleg"><span><i style="background:#1a8a1a">${ic('check')}</i>prisoten</span><span><i style="background:#c42b1c">${ic('x')}</i>odsoten</span>${kind === 'group' ? `<span><i style="background:#d4a000">${ic('clock')}</i>zamuda – nastavi pri ikoni ure</span>` : ''}</div>`;
 function lateTxt(s) {
   const late = toMin(s.a) - toMin(LE.start), early = toMin(LE.end) - toMin(s.d), t = [];
   if (late > 0) t.push(`zamuda ${late} min`); if (early > 0) t.push(`odšel ${early} min prej`); return t.join(' · ');
 }
 function leRows(l) {
-  return LE.studs.map((s, i) => { const p = s.p ?? null, open = LE.open === i;
+  return LE.studs.map((s, i) => { const p = s.p ?? null, open = LE.open === i, here = p === 1 || p === 2, tO = LE.tOpen.has(i) && here && l.kind === 'group', nO = LE.nOpen.has(i);
     return `<div class="lerow st${p}"><button type="button" class="pres s${p}${open ? ' open' : ''}" data-a="presOpen" data-i="${i}" aria-label="Prisotnost: ${p === 1 ? 'prisoten' : p === 0 ? 'odsoten' : p === 2 ? 'zamuda' : 'ni določeno'}">${ic(PRES_IC[p])}</button>
-      ${l.kind === 'group' ? avatar(s, 'sm') : ''}<span class="nm">${esc(s.name)}</span>
-      ${open ? `<span class="presopt"><button type="button" class="o1" data-a="presSet" data-i="${i}" data-v="1" aria-label="Prisoten">${ic('check')}</button><button type="button" class="o0" data-a="presSet" data-i="${i}" data-v="0" aria-label="Odsoten">${ic('x')}</button></span>` : ''}
-      ${l.kind === 'group' && (p === 1 || p === 2) ? `<div class="ptimes"><span class="mut xs">prihod</span><input type="time" class="inp" value="${s.a}" data-c="leT" data-i="${i}" data-k="a"><span class="mut">–</span><input type="time" class="inp" value="${s.d}" data-c="leT" data-i="${i}" data-k="d"><span class="mut xs">odhod</span>${p === 2 ? `<span class="plate">${lateTxt(s)}</span>` : ''}</div>` : ''}</div>`; }).join('');
+      <span class="nm">${esc(s.name)}${p === 2 ? `<small class="plate">${lateTxt(s)}</small>` : s.n && !nO ? `<small class="pnote">${esc(s.n)}</small>` : ''}</span>
+      ${open ? `<span class="presopt"><button type="button" class="o1" data-a="presSet" data-i="${i}" data-v="1" aria-label="Prisoten">${ic('check')}</button><button type="button" class="o0" data-a="presSet" data-i="${i}" data-v="0" aria-label="Odsoten">${ic('x')}</button></span>`
+        : `<span class="rtools">${here && l.kind === 'group' ? `<button type="button" class="rt ${p === 2 ? 'on2' : ''} ${tO ? 'act' : ''}" data-a="leTimes" data-i="${i}" aria-label="Čas prihoda in odhoda">${ic('clock')}</button>` : ''}<button type="button" class="rt ${s.n ? 'on' : ''} ${nO ? 'act' : ''}" data-a="leNote" data-i="${i}" aria-label="Opomba za udeleženca">${ic('edit')}</button></span>`}
+      ${tO ? `<div class="ptimes"><span class="mut xs">prihod</span><input type="time" class="inp" value="${s.a}" data-c="leT" data-i="${i}" data-k="a"><span class="mut">–</span><input type="time" class="inp" value="${s.d}" data-c="leT" data-i="${i}" data-k="d"><span class="mut xs">odhod</span></div>` : ''}
+      ${nO ? `<div class="pnotes"><textarea class="inp" rows="2" maxlength="300" placeholder="Opomba za ${esc(s.name.split(' ')[0])} (npr. pozabil zvezek, odlično sodeloval)" data-c="leN" data-i="${i}">${esc(s.n)}</textarea></div>` : ''}</div>`; }).join('');
 }
 async function leSave(status) {
   const l = lessOf(LE.id); if (!l) return;
+  document.querySelectorAll('[data-c=leN]').forEach(el => { LE.studs[+el.dataset.i].n = el.value.trim(); });
   const b = { ...l, status, topic: $('le_t')?.value.trim() ?? l.topic, note: $('le_n')?.value.trim() ?? l.note };
   if (l.kind === 'solo' && $('le_s')) { b.start = $('le_s').value; b.end = $('le_e').value; if (!b.start || !b.end || b.start >= b.end) return toast('Preveri začetek in konec ure.', true); LE.studs[0].a = b.start; LE.studs[0].d = b.end; if (LE.studs[0].p === 2) LE.studs[0].p = 1; }
-  if (status === 'done' && LE.studs.some(s => s.p == null)) return toast(l.kind === 'solo' ? 'Označi, ali je instruiranec prišel (krogec pred imenom).' : 'Označi prisotnost za vse instruirance (krogec pred imenom).', true);
-  b.studs = LE.studs.map(s => ({ id: s.id, name: s.name, p: s.p, a: s.p === 1 || s.p === 2 ? s.a : null, d: s.p === 1 || s.p === 2 ? s.d : null }));
+  if (status === 'done' && LE.studs.some(s => s.p == null)) return toast(l.kind === 'solo' ? 'Označi, ali je instruiranec prišel (krogec pred imenom), ali shrani osnutek.' : 'Označi prisotnost za vse (krogec pred imenom) ali shrani osnutek.', true);
+  b.studs = LE.studs.map(s => ({ id: s.id, name: s.name, p: s.p, a: s.p === 1 || s.p === 2 ? s.a : null, d: s.p === 1 || s.p === 2 ? s.d : null, n: s.n || '' }));
   if (status === 'done' && l.kind === 'group' && !b.studs.some(s => s.p)) return toast('Označi vsaj enega prisotnega ali uro odpovej.', true);
-  try { await api('/ins/lesson/save', b); await loadData(); closeModal(); render(); toast(status === 'done' ? 'Ura je vpisana ✓' : status === 'cancel' ? 'Ura je odpovedana.' : 'Shranjeno.'); } catch (e) { toast(e.message, true); }
+  try { await api('/ins/lesson/save', b); await loadData(); closeModal(); render(); toast(status === 'done' ? 'Ura je vpisana ✓' : status === 'draft' ? 'Osnutek je shranjen – ura se še ne šteje.' : status === 'cancel' ? 'Ura je odpovedana.' : 'Shranjeno.'); } catch (e) { toast(e.message, true); }
 }
 
 // ============================================================ NAPOVED URE
@@ -409,7 +432,7 @@ function vStud() {
     ${Object.keys(subj).length ? `<div class="row-w" style="margin-top:12px">${Object.entries(subj).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="pill">${esc(k)} · ${v}</span>`).join('')}</div>` : ''}${x.last ? `<p class="hint" style="margin-top:10px">Zadnjič prisoten: ${fmtD(x.last.date)}${x.last.topic ? ' – ' + esc(x.last.topic.slice(0, 80)) : ''}</p>` : ''}</div>
   <h2 class="h2">${ic('log')} Zgodovina ur</h2>
   ${hist.length ? `<div class="card list">${hist.map(l => { const m = l.studs.find(z => z.id === s.id), c = lst(l); return `<button class="it hrow c-${c}" data-a="openLesson" data-id="${l.id}"><span class="lbar"></span><div class="grow"><b style="text-transform:capitalize">${fmtL(l.date)} · ${l.start}–${l.end}</b><div class="mut xs">${[l.subject, l.kind === 'group' ? 'množična' : '', l.room].filter(Boolean).map(esc).join(' · ')}</div>${l.topic ? `<div class="sm" style="margin-top:3px">${esc(l.topic)}</div>` : ''}</div>
-    <span class="lst c-${c}">${l.status === 'done' ? (m?.p === 2 ? `zamuda · ${m.a}–${m.d}` : m?.p === 1 ? 'prisoten' : m?.p === 0 ? 'odsoten' : '–') : LST_T[c]}</span></button>`; }).join('')}</div>` : '<div class="card empty sm">Še ni ur s tem instruirancem.</div>'}`;
+    <span class="lst c-${c}">${l.status === 'draft' ? 'osnutek' : l.status === 'done' ? (m?.p === 2 ? `zamuda · ${m.a}–${m.d}` : m?.p === 1 ? 'prisoten' : m?.p === 0 ? 'odsoten' : '–') : LST_T[c]}</span></button>`; }).join('')}</div>` : '<div class="card empty sm">Še ni ur s tem instruirancem.</div>'}`;
 }
 function studForm(id) {
   const s = id ? stOf(id) : {}; SF = new Set(s.subjects || []);
@@ -480,12 +503,17 @@ async function pushSync(ask) {
 const ACT = {
   closeModal, reload: () => location.reload(), logout: () => logout(), cfOk: () => { const f = _cf; _cf = null; closeModal(); f && f(); },
   authMode: d => { AUTH.mode = d.m; renderLogin(); }, invDone: () => { history.replaceState(null, '', location.pathname); renderLogin(); },
-  go: d => go(d.v), logFilter: d => { S.filter = d.f; go('log'); },
+  go: d => go(d.v), logFilter: d => { S.filter = d.f; S.logMode = 'list'; go('log'); }, logTodo: () => { S.filter = 'todo'; S.logMode = 'list'; render(); },
+  logMode: d => { S.logMode = d.m; render(); }, logWeek: d => { S.lwk = +d.n ? addD(S.lwk || monOf(today()), +d.n) : monOf(today()); render(); },
+  ttTap: (d, el, e) => { if (e.target !== el) return; const r = el.getBoundingClientRect(), top = [...el.parentElement.querySelectorAll('.ghr')][0]; const a0 = toMin(top.querySelector('span').textContent); const m = Math.round(((e.clientY - r.top) / 1.25 + a0) / 15) * 15; if (d.d < today()) return toast('Za pretekle dneve uro dodaš v koledarju.', true); planForm({ d: d.d, s: hm(Math.max(0, Math.min(23 * 60, m))) }); },
+  leDraft: () => leSave('draft'),
+  leTimes: d => { const i = +d.i; LE.tOpen.has(i) ? LE.tOpen.delete(i) : LE.tOpen.add(i); $('le_list').innerHTML = leRows(lessOf(LE.id)); },
+  leNote: d => { document.querySelectorAll('[data-c=leN]').forEach(el => { LE.studs[+el.dataset.i].n = el.value.trim(); }); const i = +d.i; LE.nOpen.has(i) ? LE.nOpen.delete(i) : LE.nOpen.add(i); $('le_list').innerHTML = leRows(lessOf(LE.id)); document.querySelector(`[data-c=leN][data-i="${i}"]`)?.focus(); },
   calDay: d => { S.day = d.d; S.calScrolled = false; go('cal'); }, calWeek: d => { S.day = addD(S.day, +d.n); S.calScrolled = false; render(); },
   calTap: (d, el, e) => { if (e.target !== el) return; const r = el.getBoundingClientRect(), m = Math.round(((e.clientY - r.top) / PX + T0) / 15) * 15; if (d.d < today()) return; planForm({ d: d.d, s: hm(Math.max(T0, Math.min(T1 - 15, m))) }); },
   openLesson: d => openLesson(d.id),
   presOpen: d => { LE.open = LE.open === +d.i ? -1 : +d.i; $('le_list').innerHTML = leRows(lessOf(LE.id)); },
-  presSet: d => { const s = LE.studs[+d.i]; s.p = +d.v; if (s.p === 1) { s.a = LE.start; s.d = LE.end; } LE.open = -1; $('le_list').innerHTML = leRows(lessOf(LE.id)); },
+  presSet: d => { document.querySelectorAll('[data-c=leN]').forEach(el => { LE.studs[+el.dataset.i].n = el.value.trim(); }); const s = LE.studs[+d.i]; s.p = +d.v; if (s.p === 1) { s.a = LE.start; s.d = LE.end; } if (s.p === 0) LE.tOpen.delete(+d.i); LE.open = -1; $('le_list').innerHTML = leRows(lessOf(LE.id)); },
   leAdd: () => { const id = $('le_add').value; if (!id) return; const s = stOf(id), l = lessOf(LE.id); LE.studs.push({ id, name: s.name, p: null, a: l.start, d: l.end }); LE.open = LE.studs.length - 1; $('le_list').innerHTML = leRows(l); const o = $('le_add').querySelector(`option[value="${id}"]`); o?.remove(); },
   leSave: () => leSave('done'), leCancel: () => leSave('cancel'), leRestore: () => leSave('plan'),
   leDel: () => confirmBox('Izbrišem to uro iz koledarja in dnevnika?', async () => { await api('/ins/lesson/delete', { id: LE.id }); await loadData(); render(); toast('Ura je izbrisana.'); }, 'Izbriši'),
@@ -529,6 +557,7 @@ const ACT = {
   async delAcc2() { try { await api('/me/delete', { password: $('da_p').value }); closeModal(); hardLogout('Račun je izbrisan.'); } catch (e) { toast(e.message, true); } }
 };
 const CHANGE = {
+  leN: (d, el) => { LE.studs[+d.i].n = el.value.trim(); },
   leT: (d, el) => { const s = LE.studs[+d.i]; if (!el.value) return; s[d.k] = el.value; s.p = toMin(s.a) > toMin(LE.start) || toMin(s.d) < toMin(LE.end) ? 2 : 1; $('le_list').innerHTML = leRows(lessOf(LE.id)); },
   pfStart: () => { const s = $('pf_s').value; if (s) $('pf_e').value = hm(Math.min(toMin(s) + D.set.len, 23 * 60 + 59)); pfCheck(); }, pfChk: () => pfCheck(),
   afSet: (d, el) => { AF[+d.i][d.k] = el.value; if (d.k === 't') { el.closest('.afrow').className = 'afrow t-' + el.value; } },
