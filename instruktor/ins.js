@@ -1,7 +1,7 @@
 /* DigitNotes Inštruktor 2.0 – evidenca inštrukcij (brez zunanjih knjižnic) */
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
-const VER = '2.0.0';
+const VER = '2.0.1';
 
 // ============================================================ ikone
 const P = {
@@ -321,25 +321,40 @@ const testsNear = l => l.studs.flatMap(s => ((stOf(s.id) || {}).tests || []).fil
 function openLesson(id) {
   const l = lessOf(id); if (!l) return;
   if (l.status === 'plan' && !l.extra && (l.date > today() || (l.date === today() && toMin(l.start) > nowMin() + 30))) return planForm({ id });
-  LE = { id, studs: l.studs.map(s => ({ ...s, p: s.p ?? null })) };
+  LE = { id, tOpen: new Set(), nOpen: new Set(), studs: l.studs.map(s => ({ ...s, p: s.p ?? null })) };
   const c = cellC(l), pv = prevTopic(l), tn = testsNear(l), others = D.students.filter(s => !s.archived && !LE.studs.some(x => x.id === s.id));
   modal(`${sheetHead(esc(l.subject || 'Inštrukcija'), `<span style="text-transform:capitalize">${fmtD(l.date)}</span> · ${l.start}–${l.end}${l.room ? ' · ' + esc(l.room) : ''}${l.mode ? ' · ' + esc(l.mode) : ''}`)}
     <div class="lstate k-${c}">${cellT(l)}</div>
     ${pv ? `<div class="infoline">${ic('book', 'ic-s')}<span>Zadnjič (${fmtS(pv.date)}): ${esc(pv.topic.slice(0, 120))}</span></div>` : ''}
     ${tn.map(x => `<div class="infoline o">${ic('alert', 'ic-s')}<span><b>${fmtS(x.d)}</b> ${esc(x.t || 'test')}${x.s ? ' · ' + esc(x.s) : ''} – ${esc(x.who)}</span></div>`).join('')}
     <div class="card list plist ${LE.studs.length ? '' : 'hide'}" id="le_list">${leRows()}</div>
-    ${LE.studs.length ? '<p class="hint" style="margin:6px 2px 0">Tapni ime: zelena kljukica = prisoten, še enkrat rdeč križec = odsoten.</p>' : ''}
+    ${LE.studs.length ? '<p class="hint" style="margin:6px 2px 0">Tapni ime: zelena kljukica = prisoten, še enkrat rdeč križec = odsoten. Ura = čas prihoda/odhoda, svinčnik = opomba.</p>' : ''}
     <div class="field" style="margin-top:14px"><label class="lbl" for="le_t">Snov</label><textarea id="le_t" class="inp" rows="4" maxlength="3000" placeholder="npr. Kvadratna enačba – razcep, diskriminanta">${esc(l.topic || '')}</textarea></div>
     <div class="row" style="gap:8px"><button class="btn btn-s grow" data-a="leDraft">Shrani osnutek</button><button class="btn btn-p grow" data-a="leSave">${ic('check', 'ic-s')} ${l.status === 'done' ? 'Shrani' : 'Vpiši uro'}</button></div>
     <div class="lemore">${others.length ? `<select id="le_add" class="inp" data-c="leAdd" aria-label="Dodaj instruiranca"><option value="">+ Dodaj instruiranca</option>${others.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>` : ''}<button class="linkbtn" data-a="planForm" data-id="${l.id}">Prestavi</button>${l.status !== 'cancel' ? `<button class="linkbtn" data-a="leCancel">Odpovej</button>` : `<button class="linkbtn" data-a="leRestore">Obnovi</button>`}<button class="linkbtn dang" data-a="leDel">Izbriši</button></div>`);
 }
 const PC = { null: '', 1: 'check', 0: 'x', 2: 'clock' };
+const leSync = () => document.querySelectorAll('[data-c=leN]').forEach(el => { LE.studs[+el.dataset.i].n = el.value.trim(); });
+const leRedraw = () => { leSync(); $('le_list').innerHTML = leRows(); };
+function lateTxt(s, l) {
+  const t = []; if (s.a && toMin(s.a) > toMin(l.start)) t.push(`prišel ${s.a}`); if (s.d && toMin(s.d) < toMin(l.end)) t.push(`odšel ${s.d}`); return t.join(' · ');
+}
 function leRows() {
-  return LE.studs.map((s, i) => `<button type="button" class="prow" data-a="presTap" data-i="${i}">${avatar(s, 'sm')}<span class="nm">${esc(s.name)}</span><span class="pc s${s.p}" aria-label="${s.p === 1 ? 'prisoten' : s.p === 0 ? 'odsoten' : s.p === 2 ? 'zamuda' : 'ni označeno'}">${PC[s.p] ? ic(PC[s.p]) : ''}</span></button>`).join('');
+  const l = lessOf(LE.id);
+  return LE.studs.map((s, i) => { const here = s.p === 1 || s.p === 2, tO = here && LE.tOpen.has(i), nO = LE.nOpen.has(i), sub = s.p === 2 ? lateTxt(s, l) : '';
+    return `<div class="prow2"><button type="button" class="prow" data-a="presTap" data-i="${i}">${avatar(s, 'sm')}<span class="nm">${esc(s.name)}${sub ? `<small class="plate">${esc(sub)}</small>` : s.n && !nO ? `<small class="pnote">${esc(s.n)}</small>` : ''}</span></button>
+      <span class="rtools">${here ? `<button type="button" class="rt ${s.p === 2 ? 'on2' : ''} ${tO ? 'act' : ''}" data-a="leTimes" data-i="${i}" aria-label="Čas prihoda in odhoda">${ic('clock')}</button>` : ''}<button type="button" class="rt ${s.n ? 'on' : ''} ${nO ? 'act' : ''}" data-a="leNote" data-i="${i}" aria-label="Opomba">${ic('edit')}</button></span>
+      <button type="button" class="pcb" data-a="presTap" data-i="${i}" aria-label="${s.p === 1 ? 'prisoten' : s.p === 0 ? 'odsoten' : s.p === 2 ? 'zamuda' : 'ni označeno'}"><span class="pc s${s.p}">${PC[s.p] ? ic(PC[s.p]) : ''}</span></button>
+      ${tO ? `<div class="ptimes"><div class="ptl"><span class="mut xs">Prihod</span><input type="time" class="inp" value="${s.a || l.start}" data-c="leT" data-i="${i}" data-k="a"><button type="button" class="btn btn-s btn-sm" data-a="leNow" data-i="${i}" data-k="a">Zdaj</button></div><div class="ptl"><span class="mut xs">Odhod</span><input type="time" class="inp" value="${s.d || l.end}" data-c="leT" data-i="${i}" data-k="d"><button type="button" class="btn btn-s btn-sm" data-a="leNow" data-i="${i}" data-k="d">Zdaj</button></div></div>` : ''}
+      ${nO ? `<div class="pnotes"><textarea class="inp" rows="2" maxlength="300" placeholder="Opomba za ${esc(s.name.split(' ')[0])} (npr. pozabil zvezek, odlično sodeloval)" data-c="leN" data-i="${i}">${esc(s.n || '')}</textarea></div>` : ''}</div>`; }).join('');
+}
+function leTime(i, k, v) {
+  const l = lessOf(LE.id), s = LE.studs[i]; s.a = s.a || l.start; s.d = s.d || l.end; s[k] = v;
+  s.p = toMin(s.a) > toMin(l.start) || toMin(s.d) < toMin(l.end) ? 2 : 1; leRedraw();
 }
 async function leSave(status) {
   const l = lessOf(LE.id); if (!l) return;
-  const b = { ...l, status, topic: $('le_t')?.value.trim() ?? l.topic, kind: LE.studs.length > 1 ? 'group' : 'solo' };
+  leSync(); const b = { ...l, status, topic: $('le_t')?.value.trim() ?? l.topic, kind: LE.studs.length > 1 ? 'group' : 'solo' };
   if (status === 'done' && LE.studs.some(s => s.p == null)) return toast('Tapni vsako ime in označi prisotnost – ali shrani osnutek.', true);
   b.studs = LE.studs.map(s => ({ id: s.id, name: s.name, p: s.p, a: s.p === 1 || s.p === 2 ? (s.a || l.start) : null, d: s.p === 1 || s.p === 2 ? (s.d || l.end) : null, n: s.n || '' }));
   try { await api('/ins/lesson/save', b); await loadData(); closeModal(); render(); toast(status === 'done' ? 'Ura je vpisana ✓' : status === 'draft' ? 'Osnutek je shranjen – ura se še ne šteje.' : status === 'cancel' ? 'Ura je odpovedana.' : 'Shranjeno.'); } catch (e) { toast(e.message, true); }
@@ -578,7 +593,10 @@ const ACT = {
     const b = { date: XF.d, start: XF.s, end: XF.e, kind: XF.sel.size > 1 ? 'group' : 'solo', subject: XF.sub, room: D.set.rooms[0] || '', mode: D.set.modes[0] || '', status: 'plan', extra: 1, studs: [...XF.sel].map(id => ({ id })) };
     try { const r = await api('/ins/lesson/save', b); await loadData(); closeModal(); render(); toast('Dodatna ura je dodana.'); openLesson(r.id); } catch (e) { toast(e.message, true); }
   },
-  presTap: d => { const s = LE.studs[+d.i]; s.p = s.p === 1 ? 0 : 1; $('le_list').innerHTML = leRows(); },
+  presTap: d => { const s = LE.studs[+d.i], l = lessOf(LE.id); s.p = s.p === 1 || s.p === 2 ? 0 : 1; if (s.p === 1) { s.a = l.start; s.d = l.end; } else LE.tOpen.delete(+d.i); leRedraw(); },
+  leTimes: d => { const i = +d.i; LE.tOpen.has(i) ? LE.tOpen.delete(i) : LE.tOpen.add(i); leRedraw(); },
+  leNote: d => { const i = +d.i; LE.nOpen.has(i) ? LE.nOpen.delete(i) : LE.nOpen.add(i); leRedraw(); document.querySelector(`[data-c=leN][data-i="${i}"]`)?.focus(); },
+  leNow: d => leTime(+d.i, d.k, hm(nowMin())),
   leDraft: () => leSave('draft'),
   calDay: d => { S.day = d.d; S.calScrolled = false; go('cal'); }, calWeek: d => { S.day = addD(S.day, +d.n); S.calScrolled = false; render(); },
   calTap: (d, el, e) => { if (e.target !== el) return; const r = el.getBoundingClientRect(), m = Math.round(((e.clientY - r.top) / PX + T0) / 15) * 15; if (d.d < today()) return; planForm({ d: d.d, s: hm(Math.max(T0, Math.min(T1 - 15, m))) }); },
@@ -637,7 +655,9 @@ const ACT = {
   async delAcc2() { try { await api('/me/delete', { password: $('da_p').value }); closeModal(); hardLogout('Račun je izbrisan.'); } catch (e) { toast(e.message, true); } }
 };
 const CHANGE = {
-  leAdd: (d, el) => { const id = el.value; if (!id) return; const s = stOf(id); LE.studs.push({ id, name: s.name, p: 1 }); el.querySelector(`option[value="${id}"]`)?.remove(); el.value = ''; $('le_list').innerHTML = leRows(); },
+  leAdd: (d, el) => { const id = el.value; if (!id) return; const s = stOf(id); LE.studs.push({ id, name: s.name, p: 1 }); el.querySelector(`option[value="${id}"]`)?.remove(); el.value = ''; $('le_list').classList.remove('hide'); leRedraw(); },
+  leT: (d, el) => { if (el.value) leTime(+d.i, d.k, el.value); },
+  leN: (d, el) => { LE.studs[+d.i].n = el.value.trim(); },
   pfStart: () => { const s = $('pf_s').value; if (s) $('pf_e').value = hm(Math.min(toMin(s) + D.set.len, 23 * 60 + 59)); pfCheck(); }, pfChk: () => pfCheck(),
   afSet: (d, el) => { AF[+d.i][d.k] = el.value; if (d.k === 't') { el.closest('.afrow').className = 'afrow t-' + el.value; } },
   sq: (d, el) => { S.q = el.value; render(); const i = $('sq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },

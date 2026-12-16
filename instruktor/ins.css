@@ -268,3 +268,13 @@ html[data-theme=dark] .k-v{--kb:#33224d;--kt:#dcc4ff}
 @media(prefers-color-scheme:dark){html:not([data-theme=light]) .k-v{--kb:#33224d;--kt:#dcc4ff}}
 .uc .uok{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--kc);color:#fff}.uc .uok .ic-s{width:10px;height:10px;stroke-width:3.5}
 .xbtn{background:#8a4fd1}.xbtn:hover{background:#7440b5}
+/* vrstica udeleženca: ime (tap = prisotnost), orodja, krogec */
+.prow2{display:flex;align-items:center;flex-wrap:wrap;padding-right:10px}
+.list .prow2{border-bottom:1px solid var(--line2)}.list .prow2:last-child{border-bottom:0}
+.prow2 .prow{flex:1;min-width:0;border:0!important;padding-right:6px}
+.prow .nm{display:flex;flex-direction:column;min-width:0}.prow .nm small{font-weight:500;font-size:12px}
+.prow2 .rtools{margin-right:8px}
+.pcb{flex:none;padding:6px 0 6px 4px;background:none}
+.prow2 .ptimes{padding:0 0 10px 50px;gap:8px;flex-direction:column;align-items:stretch}
+.ptl{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center}.ptl .inp{max-width:none}
+.prow2 .pnotes{padding:0 0 10px 50px}
