@@ -2,7 +2,7 @@
 'use strict';
 const API = (window.DN_API || '').replace(/\/$/, '');
 const SITE = '../';
-const VER = '3.0.0';
+const VER = '3.1.0';
 
 // ============================================================ ikone
 const P = {
@@ -2003,11 +2003,15 @@ function userForm(id) {
 let UF = {};
 function vAdminIns() {
   const l = (A.insL || []), act = l.filter(x => x.status !== 'invited'), inv = l.filter(x => x.status === 'invited');
-  const row = x => `<div class="it" style="flex-wrap:wrap"><span class="si md" style="--h:245;--s:75%">${ic('cap')}</span><div class="grow" style="min-width:180px"><b>${esc(x.name)}</b> ${x.username ? `<span class="mut sm">@${esc(x.username)}</span>` : ''}<div class="mut xs">${esc(x.email)}</div>
-    <div class="row-w" style="gap:5px;margin-top:5px">${x.status === 'invited' ? `<span class="pill o">povabljen${x.invite_exp ? ' · velja do ' + fmtT(x.invite_exp) : ''}</span>` : x.status === 'onboard' ? '<span class="pill o">še ni potrdil pogojev</span>' : '<span class="pill g">aktiven</span>'}${x.status !== 'invited' ? `<span class="pill">${x.studs} instruirancev</span><span class="pill">${x.done30} ur v 30 dneh</span><span class="pill">${x.planned} napovedanih</span><span class="pill">aktiven ${since(x.last_active)}</span>` : ''}</div></div>
-    <div class="row" style="gap:6px">${x.status === 'invited' ? `<button class="btn btn-s btn-sm" data-a="insInvite" data-id="${x.id}">Pošlji znova</button>` : `<button class="btn btn-s btn-i" data-a="userLogout" data-id="${x.id}" title="Odjavi z vseh naprav">${ic('out', 'ic-s')}</button>`}<button class="btn btn-s btn-i" data-a="insForm" data-id="${x.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${x.id}" title="Izbriši">${ic('trash', 'ic-s')}</button></div></div>`;
+  const dual = x => x.role && x.role !== 'ins';
+  const row = x => `<div class="it" style="flex-wrap:wrap"><span class="si md" style="--h:${dual(x) ? 150 : 245};--s:75%">${ic(dual(x) ? 'user' : 'cap')}</span><div class="grow" style="min-width:180px"><b>${esc(x.name)}</b> ${x.username ? `<span class="mut sm">@${esc(x.username)}</span>` : ''}${dual(x) ? ' <span class="pill g">DigitNotes račun</span>' : ''}<div class="mut xs">${esc(x.email || '')}</div>
+    <div class="row-w" style="gap:5px;margin-top:5px">${x.status === 'invited' ? `<span class="pill o">povabljen${x.invite_exp ? ' · velja do ' + fmtT(x.invite_exp) : ''}</span>` : x.status === 'onboard' || (dual(x) && !x.ins_terms) ? '<span class="pill o">še ni odprl Inštruktorja</span>' : '<span class="pill g">aktiven</span>'}${x.status !== 'invited' ? `<span class="pill">${x.studs} instruirancev</span><span class="pill">${x.done30} ur v 30 dneh</span><span class="pill">${x.planned} napovedanih</span><span class="pill">aktiven ${since(x.last_active)}</span>` : ''}</div></div>
+    <div class="row" style="gap:6px">${x.status === 'invited' ? `<button class="btn btn-s btn-sm" data-a="insInvite" data-id="${x.id}">Pošlji znova</button>` : `<button class="btn btn-s btn-i" data-a="userLogout" data-id="${x.id}" title="Odjavi z vseh naprav">${ic('out', 'ic-s')}</button>`}${dual(x) ? `<button class="btn btn-s btn-sm" data-a="insGrant" data-id="${x.id}" data-on="0">Odvzemi dostop</button>` : `<button class="btn btn-s btn-i" data-a="insForm" data-id="${x.id}" title="Uredi">${ic('edit', 'ic-s')}</button><button class="btn btn-d btn-i" data-a="delUser" data-id="${x.id}" title="Izbriši">${ic('trash', 'ic-s')}</button>`}</div></div>`;
+  const has = new Set(l.map(x => x.id)), cand = (A.users || []).filter(u => ['user', 'admin'].includes(u.role) && !has.has(u.id) && u.status !== 'deleted' && u.username);
   return `<div class="row" style="margin:6px 0 10px"><div class="h1 grow">Inštruktorji</div><button class="btn btn-p btn-sm" data-a="insForm">${ic('plus', 'ic-s')} Dodaj</button></div>
-  <div class="card pad insapp"><img src="../instruktor/Logo.png" alt=""><div class="grow"><b>DigitNotes Inštruktor</b><div class="mut xs">Ločena aplikacija za evidenco inštrukcij. Inštruktor dobi povabilo po e-pošti in se prijavi samo v Inštruktor.</div>${A.insUrl ? `<a class="xs" href="${esc(A.insUrl)}" target="_blank" rel="noopener">${esc(A.insUrl.replace(/^https?:\/\//, ''))}</a>` : ''}</div></div>
+  <div class="card pad insapp"><img src="../instruktor/Logo.png" alt=""><div class="grow"><b>DigitNotes Inštruktor</b><div class="mut xs">Ločena aplikacija za evidenco inštrukcij. Novega inštruktorja povabiš po e-pošti, obstoječemu uporabniku DigitNotes pa dostop dodeliš spodaj.</div>${A.insUrl ? `<a class="xs" href="${esc(A.insUrl)}" target="_blank" rel="noopener">${esc(A.insUrl.replace(/^https?:\/\//, ''))}</a>` : ''}</div></div>
+  <div class="card pad" style="margin-top:12px"><b>Dodeli Inštruktor obstoječemu računu</b><p class="mut xs" style="margin:2px 0 10px">Uporabnik se v Inštruktor prijavi z istim uporabniškim imenom in geslom kot v DigitNotes. Zapiski in inštrukcije ostanejo ločeni. Pogoj: vsaj 15 let.</p>
+    ${cand.length ? `<div class="row"><select id="ig_u" class="inp grow"><option value="">Izberi račun …</option>${cand.map(u => `<option value="${u.id}">${esc(u.name)} (@${esc(u.username)})${u.role === 'admin' ? ' · administrator' : ''}</option>`).join('')}</select><button class="btn btn-p" data-a="insGrant" data-on="1">Dodeli</button></div>` : '<p class="mut sm">Ni računov, ki bi jim lahko dodelil dostop.</p>'}</div>
   ${inv.length ? `<h2 class="h2">${ic('send')} Povabljeni (${inv.length})</h2><div class="card list">${inv.map(row).join('')}</div>` : ''}
   <h2 class="h2">${ic('cap')} Inštruktorji (${act.length})</h2>${act.length ? `<div class="card list">${act.map(row).join('')}</div>` : '<div class="card empty">Še ni inštruktorjev. Dodaj prvega – po e-pošti dobi povabilo (velja 72 ur).</div>'}
   <div class="notice b sm" style="margin:14px 0">${ic('shield')}<div>Administrator vidi samo število instruirancev in ur – <b>ne</b> imen instruirancev, snovi in opomb. Za te podatke je upravljavec inštruktor.</div></div>`;
@@ -2224,6 +2228,12 @@ const ACT = {
   async userSave(d) { try { const r = await api('/admin/user/save', { id: d.id || undefined, name: $('uf_n').value, email: $('uf_e').value.trim(), username: $('uf_u')?.value.trim() || undefined, password: $('uf_p')?.value || undefined, plan: UF.plan, maxNb: $('uf_m').value, credits: $('uf_c').value, aiMusic: $('uf_mu').checked, aiVoice: $('uf_vo').checked, aiUltra: $('uf_ul') ? $('uf_ul').checked : undefined }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Uporabnik shranjen.' : r.status === 'queued' ? `Mesta so zasedena – uporabnik je v čakalni vrsti (${r.pos}. mesto) in je dobil e-pošto.` : 'Povabilo je poslano po e-pošti (velja 12 ur).'); } catch (e) { toast(e.message, true); } },
   insForm: d => insForm(d.id),
   async insSave(d) { try { await api('/admin/ins/save', { id: d.id || undefined, name: $('if_n').value.trim(), email: $('if_e').value.trim() }); closeModal(); await loadAdmin(); render(); toast(d.id ? 'Shranjeno.' : 'Povabilo v Inštruktor je poslano (velja 72 ur).'); } catch (e) { toast(e.message, true); } },
+  async insGrant(d) {
+    const id = d.id || $('ig_u')?.value; if (!id) return toast('Izberi račun.', true);
+    const go = async () => { try { const r = await api('/admin/ins/grant', { id, on: d.on === '1' }); await loadAdmin(); render(); toast(d.on === '1' ? (r.mailed ? 'Dostop je dodeljen – uporabnik je dobil e-pošto.' : 'Dostop je dodeljen.') : 'Dostop do Inštruktorja je odvzet.'); } catch (e) { toast(e.message, true); } };
+    if (d.on === '1') return go();
+    confirmBox('Odvzamem dostop do Inštruktorja? Njegovi inštruktorski podatki ostanejo shranjeni, dokler mu dostopa ne dodeliš znova ali jih sam ne izbriše. Račun DigitNotes ostane nespremenjen.', go, 'Odvzemi');
+  },
   async insInvite(d) { try { await api('/admin/ins/invite', { id: d.id }); await loadAdmin(); render(); toast('Povabilo je poslano znova.'); } catch (e) { toast(e.message, true); } },
   ufPlan: d => { UF.plan = d.p; document.querySelectorAll('#uf_pl button').forEach(b => b.classList.toggle('on', b.dataset.p === d.p)); },
   uMenu: d => uMenu(d.id),
