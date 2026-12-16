@@ -1,5 +1,5 @@
 // DigitNotes Inštruktor – service worker (obseg: /web/instruktor/)
-const C = 'dni-v3-2-1';
+const C = 'dni-v2-0-0';
 const SHELL = ['./', 'index.html', 'ins.css', 'ins.js', 'theme.js', 'manifest.webmanifest', 'Logo.png', 'icon-192.png', '../app/app.css', '../app/config.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x.startsWith('dni-')).map(x => caches.delete(x)))).then(() => self.clients.claim())));
